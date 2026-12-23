@@ -84,3 +84,21 @@ dialog{max-height:85dvh;overflow:auto}
 .vocab-item:has(input:checked) span{color:var(--muted);text-decoration:line-through}
 @media(max-width:420px){.brand{font-size:21px;letter-spacing:-.7px}.head-actions .dictionary-link,.journal-link{font-size:13px;padding:5px}.settings{width:33px}.shell{padding-left:15px;padding-right:15px}}
 @media(max-width:350px){.brand{font-size:19px}.head-actions .dictionary-link,.journal-link{padding:4px}.settings{width:30px}}
+
+/* The three German noun genders, in the learner's chosen colors. */
+:root{--gender-m:#245eab;--gender-f:#b73c45;--gender-n:#287548}
+.gender-legend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:12px 0 0;font-size:12px;color:var(--muted)}
+[data-gender="m"]{--word-color:var(--gender-m)}
+[data-gender="f"]{--word-color:var(--gender-f)}
+[data-gender="n"]{--word-color:var(--gender-n)}
+.gender-legend span{color:var(--word-color,var(--muted));font-weight:600}
+.vocab-entry{border-bottom:1px solid var(--line);padding:8px 0 12px}
+.vocab-entry .vocab-item{border-bottom:0;padding:3px 0;min-height:32px;color:var(--word-color,var(--ink))}
+.vocab-entry .vocab-item:has(input:checked) span{color:var(--word-color,var(--muted));opacity:.72}
+.translation-row{display:flex;gap:6px;margin-left:30px}
+.translation-input,.gender-select{min-width:0;border:1px solid var(--line);border-radius:7px;background:var(--paper);padding:7px 10px;min-height:39px;font-size:16px;color:var(--word-color,var(--ink))}
+.translation-input{flex:1;width:100%;font-weight:500}
+.translation-input::placeholder{color:var(--muted);font-weight:400;font-size:14px}
+.gender-select{flex:0 0 79px;font-size:13px}
+.translation-input:focus,.gender-select:focus{outline-color:var(--word-color,var(--red))}
+@media(max-width:350px){.translation-row{margin-left:26px}.gender-select{flex-basis:69px;padding:5px}}
