@@ -102,3 +102,10 @@ dialog{max-height:85dvh;overflow:auto}
 .gender-select{flex:0 0 79px;font-size:13px}
 .translation-input:focus,.gender-select:focus{outline-color:var(--word-color,var(--red))}
 @media(max-width:350px){.translation-row{margin-left:26px}.gender-select{flex-basis:69px;padding:5px}}
+
+.nico-film{display:flex;align-items:center;gap:10px;padding:11px 12px;margin:3px 0 13px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);text-decoration:none;min-height:46px;font-size:15px;font-weight:600}
+.nico-film:hover,.nico-film:focus-visible{border-color:var(--red);outline-color:var(--red)}
+.nico-play{color:var(--red);font-size:14px}
+.nico-level{color:var(--red);font-weight:650}
+.nico-meta{margin-left:auto;color:var(--muted);font-size:13px;font-weight:400;text-align:right}
+@media(max-width:350px){.nico-film{gap:7px;padding:9px 8px;font-size:14px}.nico-meta{font-size:12px}}
