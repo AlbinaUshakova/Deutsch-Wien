@@ -110,18 +110,18 @@ function bookSequence(n,tasks){
  return chunks.map((c,i)=>bookGroup(n,n+"-"+c.tasks[0].id,titles[c.type],c.tasks,i===(next<0?0:next))).join("");
 }
 function book(){
- const n=state.book.current,lesson=state.book.lessons[n]||{},meta=LISTVIN_LESSONS[n],tasks=bookTasks(n);
+ const n=state.book.current,meta=LISTVIN_LESSONS[n],tasks=bookTasks(n);
  const complete=LISTVIN_LESSONS.slice(1).filter(x=>lessonComplete(x.n)).length,totalDone=tasks.filter(t=>taskDone(n,t.id)).length;
- const page=lesson.page||meta.start;
+ const page=meta.start;
  const links=meta.topics.map(id=>{const [g,j]=id.split("-").map(Number),c=vocabCount(g,j);return '<button class="book-topic" data-vocab="'+id+'"><span>'+escapeAttr(GROUPS[g].items[j])+'</span><small>'+GROUPS[g].level+' · '+c.done+'/'+c.total+' ›</small></button>'}).join("");
  const groups=bookSequence(n,tasks);
  return levelControls()+'<section class="book-panel"><div class="between"><h2>Листвин</h2><span class="minor">'+complete+' / 32 уроков</span></div>'+bar(complete,32)+
  '<div class="book-select-row"><button class="book-arrow" data-lesson="'+(n-1)+'" aria-label="Предыдущий урок" '+(n===0?"disabled":"")+'>‹</button><select id="lesson-select" aria-label="Выбрать урок">'+LISTVIN_LESSONS.map(i=>'<option value="'+i.n+'" '+(i.n===n?"selected":"")+'>'+(lessonComplete(i.n)?"✓ ":"")+'Lektion '+i.n+' · '+escapeAttr(i.de)+'</option>').join("")+'</select><button class="book-arrow" data-lesson="'+(n+1)+'" aria-label="Следующий урок" '+(n===32?"disabled":"")+'>›</button></div>'+
  '<div class="book-heading"><h3>'+escapeAttr(meta.ru)+'</h3><span class="minor">с. '+(meta.start-1)+'–'+(meta.end-1)+' · '+totalDone+'/'+tasks.length+'</span></div>'+
- '<div class="book-resources"><a class="book-pdf" href="'+BOOK_PDF+'#page='+page+'" target="_blank" rel="noopener noreferrer">'+(lesson.page?"Продолжить чтение":"Открыть урок")+' ↗</a>'+(meta.keys?pageLink(meta.keys,"Ключи"):"")+'</div>'+
+ '<div class="book-resources"><a class="book-pdf" href="'+BOOK_PDF+'#page='+page+'" target="_blank" rel="noopener noreferrer">Открыть урок ↗</a>'+(meta.keys?pageLink(meta.keys,"Ключи"):"")+'</div>'+
  groups+
  (links?'<details class="book-group" data-book-group="links" '+(openedBookGroups.has("links")?"open":"")+'><summary><span>Словарь по темам</span></summary><div class="book-group-content">'+links+'</div></details>':'')+
- '<div class="book-bookmark"><label for="book-page">Закладка</label><input id="book-page" type="number" inputmode="numeric" min="1" max="513" value="'+(lesson.page?lesson.page-1:"")+'" placeholder="'+(meta.start-1)+'" aria-label="Закладка: страница книги"></div></section>';
+ '</section>';
 }
 function selectLesson(n){if(!Number.isInteger(n)||n<0||n>32)return;state.book.current=n;save();render();}
 function currentLesson(){const l=state.book.lessons[state.book.current]||(state.book.lessons[state.book.current]={done:{}});l.done||(l.done={});return l;}
@@ -149,7 +149,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 document.addEventListener("change",e=>{
  if(e.target.id==="lesson-select"){rememberBookGroups();selectLesson(Number(e.target.value));return}
  const task=e.target.dataset.bookTask;if(task&&bookTasks(state.book.current).some(t=>t.id===task)){rememberBookGroups();const l=currentLesson();if(e.target.checked)l.done[task]=true;else delete l.done[task];save();render();document.querySelector('[data-book-task="'+task+'"]')?.focus({preventScroll:true});return}
- if(e.target.id==="book-page"){const page=Number(e.target.value),l=currentLesson();if(Number.isInteger(page)&&page>=1&&page<=513)l.page=page+1;else delete l.page;rememberBookGroups();save();render();return}
+
 
  const key=e.target.dataset.word;if(!key)return;if(e.target.checked)state.vocab[key]=true;else delete state.vocab[key];save();const [g,j]=key.split("-").map(Number),c=vocabCount(g,j);$("#vocab-progress").textContent=c.done+" / "+c.total+" изучено";if(view==="topics")refreshTopics()});
 document.addEventListener("input",e=>{if(e.target.id==="book-note"){currentLesson().note=e.target.value.slice(0,4000);save();return}const source=e.target.dataset.source;if(source&&validSourceKey(source)){const value=e.target.value.slice(0,2048);if(value.trim())state.sources[source]=value;else delete state.sources[source];const link=document.querySelector('[data-source-link="'+source+'"]'),url=sourceUrl(value);if(link){link.hidden=!url;if(url)link.href=url;else link.removeAttribute("href")}save();return}const key=e.target.dataset.translation;if(key&&validWordKey(key)){const value=e.target.value.slice(0,500);if(value.trim())state.translations[key]=value;else delete state.translations[key];refreshWordColor(key);save();return}if(e.target.id==="search"){query=e.target.value;$("#topic-list").innerHTML=topicBody()}});
