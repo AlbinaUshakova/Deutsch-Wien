@@ -87,24 +87,34 @@ function bookTasks(n){
  for(const [group,rows] of [["grammar",lesson.grammar],["words",lesson.vocab],["reading",lesson.reading]])rows.forEach(([page,label],i)=>all.push({id:group+"-"+i,group,page,label}));
  lesson.exercises.forEach(([page,num,stage],i)=>all.push({id:"exercise-"+i,group:"practice",page,label:"№ "+num,stage}));
  if(lesson.audio)all.push({id:"audio-0",group:"audio",label:"Аудиозапись урока"});
- return all;
+ const byId=new Map(all.map(t=>[t.id,t]));return [...lesson.order.map(id=>byId.get(id)).filter(Boolean),...all.filter(t=>!lesson.order.includes(t.id))];
 }
 function taskDone(n,id){return state.book.lessons[n]?.done?.[id]===true}
 function lessonComplete(n){const tasks=bookTasks(n);return tasks.length>0&&tasks.every(t=>taskDone(n,t.id))}
-const openedBookGroups=new Set(["grammar","words"]);
+const openedBookGroups=new Set(),seenBookGroups=new Set();
 function pageLink(p,caption){return '<a class="book-page-link" href="'+BOOK_PDF+'#page='+p+'" target="_blank" rel="noopener noreferrer" aria-label="Открыть страницу '+(p-1)+'">'+(caption||"с. "+(p-1))+' ↗</a>'}
 function bookCheck(n,t){return '<div class="book-task"><label class="book-check"><input type="checkbox" data-book-task="'+t.id+'" '+(taskDone(n,t.id)?"checked":"")+'><span>'+escapeAttr(t.label)+'</span></label>'+(t.page?pageLink(t.page):'<a class="book-page-link" href="'+BOOK_AUDIO+'" target="_blank" rel="noopener noreferrer">Слушать ↗</a>')+'</div>'}
-function bookGroup(n,key,label,tasks){
+function bookGroup(n,key,label,tasks,defaultOpen=false){
  if(!tasks.length)return "";
- const count=tasks.filter(t=>taskDone(n,t.id)).length;
- return '<details class="book-group" data-book-group="'+key+'" '+(openedBookGroups.has(key)?"open":"")+'><summary><span>'+label+'</span><small>'+count+'/'+tasks.length+'</small></summary><div class="book-group-content">'+tasks.map(t=>bookCheck(n,t)).join("")+'</div></details>';
+ const count=tasks.filter(t=>taskDone(n,t.id)).length,pages=tasks.map(t=>t.page).filter(Boolean);
+ const range=pages.length?'с. '+(pages[0]-1)+(pages.at(-1)!==pages[0]?'–'+(pages.at(-1)-1):''):"";
+ const open=seenBookGroups.has(key)?openedBookGroups.has(key):defaultOpen;
+ return '<details class="book-group" data-book-group="'+key+'" '+(open?"open":"")+'><summary><span>'+label+(range?'<small class="book-range"> '+range+'</small>':'')+'</span><small>'+count+'/'+tasks.length+'</small></summary><div class="book-group-content">'+tasks.map(t=>bookCheck(n,t)).join("")+'</div></details>';
+}
+function bookSequence(n,tasks){
+ const chunks=[];
+ const type=t=>t.group==="words"?(t.label==="Лексика урока"||t.label==="Слова к текстам"?"words":"text-words"):t.group==="practice"?(t.stage==="practice"?"practice":"text-practice"):t.group;
+ const titles={grammar:"Грамматика",words:"Лексика", "text-words":"Слова к тексту / диалогу",practice:"Упражнения",reading:"Текст / диалог","text-practice":"Задания к тексту / диалогу",audio:"Аудирование"};
+ for(const t of tasks){const k=type(t),prev=chunks.at(-1);if(prev?.type===k)prev.tasks.push(t);else chunks.push({type:k,tasks:[t]})}
+ const next=chunks.findIndex(c=>c.tasks.some(t=>!taskDone(n,t.id)));
+ return chunks.map((c,i)=>bookGroup(n,n+"-"+c.tasks[0].id,titles[c.type],c.tasks,i===(next<0?0:next))).join("");
 }
 function book(){
  const n=state.book.current,lesson=state.book.lessons[n]||{},meta=LISTVIN_LESSONS[n],tasks=bookTasks(n);
  const complete=LISTVIN_LESSONS.slice(1).filter(x=>lessonComplete(x.n)).length,totalDone=tasks.filter(t=>taskDone(n,t.id)).length;
  const page=lesson.page||meta.start;
  const links=meta.topics.map(id=>{const [g,j]=id.split("-").map(Number),c=vocabCount(g,j);return '<button class="book-topic" data-vocab="'+id+'"><span>'+escapeAttr(GROUPS[g].items[j])+'</span><small>'+GROUPS[g].level+' · '+c.done+'/'+c.total+' ›</small></button>'}).join("");
- const groups=bookGroup(n,"grammar","Грамматика",tasks.filter(t=>t.group==="grammar"))+bookGroup(n,"words","Лексика",tasks.filter(t=>t.group==="words"))+bookGroup(n,"practice","Упражнения",tasks.filter(t=>t.group==="practice"&&t.stage==="practice"))+bookGroup(n,"reading","Тексты и диалоги",tasks.filter(t=>t.group==="reading"))+bookGroup(n,"text-practice","Задания к тексту / диалогу",tasks.filter(t=>t.group==="practice"&&t.stage==="text"))+bookGroup(n,"audio","Аудирование",tasks.filter(t=>t.group==="audio"));
+ const groups=bookSequence(n,tasks);
  return levelControls()+'<section class="book-panel"><div class="between"><h2>Листвин</h2><span class="minor">'+complete+' / 32 уроков</span></div>'+bar(complete,32)+
  '<div class="book-select-row"><button class="book-arrow" data-lesson="'+(n-1)+'" aria-label="Предыдущий урок" '+(n===0?"disabled":"")+'>‹</button><select id="lesson-select" aria-label="Выбрать урок">'+LISTVIN_LESSONS.map(i=>'<option value="'+i.n+'" '+(i.n===n?"selected":"")+'>'+(lessonComplete(i.n)?"✓ ":"")+'Lektion '+i.n+' · '+escapeAttr(i.de)+'</option>').join("")+'</select><button class="book-arrow" data-lesson="'+(n+1)+'" aria-label="Следующий урок" '+(n===32?"disabled":"")+'>›</button></div>'+
  '<div class="book-heading"><h3>'+escapeAttr(meta.ru)+'</h3><span class="minor">с. '+(meta.start-1)+'–'+(meta.end-1)+' · '+totalDone+'/'+tasks.length+'</span></div>'+
@@ -115,7 +125,7 @@ function book(){
 }
 function selectLesson(n){if(!Number.isInteger(n)||n<0||n>32)return;state.book.current=n;save();render();}
 function currentLesson(){const l=state.book.lessons[state.book.current]||(state.book.lessons[state.book.current]={done:{}});l.done||(l.done={});return l;}
-function rememberBookGroups(){document.querySelectorAll("details[data-book-group]").forEach(el=>{if(el.open)openedBookGroups.add(el.dataset.bookGroup);else openedBookGroups.delete(el.dataset.bookGroup)})}
+function rememberBookGroups(){document.querySelectorAll("details[data-book-group]").forEach(el=>{seenBookGroups.add(el.dataset.bookGroup);if(el.open)openedBookGroups.add(el.dataset.bookGroup);else openedBookGroups.delete(el.dataset.bookGroup)})}
 function vocabCount(g,j){const list=VOCAB[g]?.[j]||[];let done=0,total=0;list.forEach((a,i)=>a.forEach((_,k)=>{total++;if(state.vocab[g+"-"+j+"-"+i+"-"+k])done++}));return {done,total}}
 function topicBody(){let g=GROUPS[group];let rows=g.items.map((t,j)=>({t,j,s:state.topics[group+"-"+j]||0})).filter(o=>(filter==="all"||String(o.s)===filter)&&o.t.toLocaleLowerCase("ru").includes(query.toLocaleLowerCase("ru")));return rows.length?rows.map(o=>{
  const id=group+"-"+o.j, mark='<span class="mark">'+["","·","✓"][o.s]+'</span>', title='<span class="topic-title">'+o.t+'</span>';

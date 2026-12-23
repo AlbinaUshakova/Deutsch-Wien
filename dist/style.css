@@ -173,3 +173,6 @@ dialog{max-height:85dvh;overflow:auto}
 .book-bookmark{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}
 .book-bookmark label{font-size:14px;color:var(--muted)}
 .book-bookmark input{width:85px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;padding:6px 10px}
+
+.book-group summary>span{flex:1;min-width:0}
+.book-group summary .book-range{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
