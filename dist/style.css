@@ -169,3 +169,7 @@ dialog{max-height:85dvh;overflow:auto}
 .book-page-link{white-space:nowrap;color:var(--red);text-decoration:none;font-size:13px;font-weight:500;padding:10px 0}
 .book-task .book-check input{flex:none}
 .book-resources{flex-wrap:wrap}
+
+.book-bookmark{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}
+.book-bookmark label{font-size:14px;color:var(--muted)}
+.book-bookmark input{width:85px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;padding:6px 10px}
