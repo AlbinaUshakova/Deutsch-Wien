@@ -1,0 +1,13 @@
+German IPA word data
+The IPA_WORDS data in pronunciation.js contains a selected, adapted subset of
+German pronunciation data from german-ipa-dict by devio-at, based on Wiktionary:
+https://github.com/devio-at/german-ipa-dict
+https://de.wiktionary.org/
+Distributed via ipa-dict (https://github.com/open-dict-data/ipa-dict).
+Original data and adapted pronunciation dataset: Creative Commons Attribution-
+ShareAlike (CC BY-SA), https://creativecommons.org/licenses/by-sa/4.0/
+Source license notice: https://github.com/devio-at/german-ipa-dict/blob/main/LICENSE.md
+Modifications: selected words used in the app; normalized IPA symbols; corrected
+some entries; generated missing forms using eSpeak NG (https://github.com/espeak-ng/espeak-ng),
+with manual adjustments. Phrase pronunciations are assembled from individual words;
+sentence stress and connected speech may vary. The eSpeak engine is not bundled.
