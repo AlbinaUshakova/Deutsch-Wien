@@ -465,3 +465,7 @@ dialog{max-height:85dvh;overflow:auto}
 .blocks-piece{pointer-events:auto;cursor:grab;min-height:72px;touch-action:none}.blocks-piece:active{cursor:grabbing}.blocks-piece-slot{touch-action:none}.blocks-drag-ghost.floating{transform:scale(.78);transform-origin:0 0;opacity:.85;filter:drop-shadow(0 5px 5px #25372e45)}
 
 .blocks-russian-reading{font-size:15px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+
+/* Stable drag target with a generous margin and native gesture suppression. */
+.blocks-piece,.blocks-mini-cell{touch-action:none}
+.blocks-drag-ghost{will-change:left,top,transform}

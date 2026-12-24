@@ -260,7 +260,10 @@ function blocksBoardGeometry(){
 function blocksDragPosition(geo,grab,x,y){
  const left=x-grab.col*geo.stepX-grab.fx*geo.w,top=y-grab.row*geo.stepY-grab.fy*geo.h;
  const col=Math.round((left-geo.x)/geo.stepX),row=Math.round((top-geo.y)/geo.stepY);
- const inside=x>=geo.x&&x<=geo.right&&y>=geo.y&&y<=geo.bottom;
+ // A drop is also accepted within a small fringe outside the grid, so
+ // letting go near the outer cells is as easy as letting go in the middle.
+ const fringeX=geo.stepX*.65,fringeY=geo.stepY*.65;
+ const inside=x>=geo.x-fringeX&&x<=geo.right+fringeX&&y>=geo.y-fringeY&&y<=geo.bottom+fringeY;
  return {left,top,row,col,inside,snapX:geo.x+col*geo.stepX,snapY:geo.y+row*geo.stepY};
 }
 function blocksMakeGhost(d,geo){
@@ -286,16 +289,40 @@ function blocksNearestFit(board,shape,geo,pos,radius=1.4){
  }
  return best;
 }
+function blocksResolveFit(d,geo,pos){
+ const radius=d.pointerType==="touch"?2:1.75;
+ const next=blocksNearestFit(blocksGame.board,d.shape,geo,pos,radius);
+ const old=d.fit;
+ if(!pos.inside||!old||!blocksCanPlace(blocksGame.board,d.shape,old.row,old.col))return next;
+ // Hysteresis around the cell boundary: tiny shakes do not make a
+ // highlighted legal position jitter between two neighbouring cells.
+ const r=(pos.top-geo.y)/geo.stepY,c=(pos.left-geo.x)/geo.stepX;
+ const oldDistance=Math.hypot(old.row-r,old.col-c);
+ const nextDistance=next?Math.hypot(next.row-r,next.col-c):Infinity;
+ if(oldDistance<=radius&&(!next||oldDistance<=nextDistance+.18)){
+  return {row:old.row,col:old.col,snapX:geo.x+old.col*geo.stepX,snapY:geo.y+old.row*geo.stepY};
+ }
+ return next;
+}
 function blocksMoveGhost(d,x,y){
  const geo=blocksBoardGeometry();if(!geo)return null;
  if(!d.ghost)blocksMakeGhost(d,geo);
- const pos=blocksDragPosition(geo,d.grab,x,y),fit=blocksNearestFit(blocksGame.board,d.shape,geo,pos,d.pointerType==="touch"?1.6:1.4);
- // A floating held piece never disappears while dragging. Only a legal
- // candidate gets the full-size snapped ghost and the board preview.
+ const pos=blocksDragPosition(geo,d.grab,x,y),fit=blocksResolveFit(d,geo,pos);
+ d.fit=fit;d.lastX=x;d.lastY=y;d.geo=geo;
  d.ghost.classList.toggle("floating",!fit);
  d.ghost.style.left=(fit?fit.snapX:pos.left)+"px";d.ghost.style.top=(fit?fit.snapY:pos.top)+"px";
  if(fit)blocksPreviewAt(fit.row,fit.col,d.index);else blocksPreviewAt(null,null);
  return {...pos,...fit,valid:!!fit};
+}
+function blocksDropTarget(d,x,y){
+ const geo=blocksBoardGeometry();if(!geo)return null;
+ const old=d.fit,near=old&&Number.isFinite(d.lastX)&&Math.hypot((x-d.lastX)/geo.stepX,(y-d.lastY)/geo.stepY)<=.85;
+ // Commit exactly the visible green preview on release. Safari/trackpads
+ // can report a slightly different final pointer coordinate than the last
+ // move, so do not recompute and lose that visible target.
+ if(near&&blocksCanPlace(blocksGame.board,d.shape,old.row,old.col))return old;
+ const pos=blocksDragPosition(geo,d.grab,x,y);
+ return blocksResolveFit(d,geo,pos);
 }
 function blocksStopDrag(){
  const d=blocksDrag;if(!d)return;
@@ -324,27 +351,28 @@ document.addEventListener("pointerdown",e=>{
  blocksStopKeyboard();
  const rect=tile.getBoundingClientRect();if(!rect.width||!rect.height)return;
  const grab={row:Number(tile.dataset.pieceRow),col:Number(tile.dataset.pieceCol),fx:Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),fy:Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))};
- blocksDrag={id:e.pointerId,index,shape,source,capture:source,pointerType:e.pointerType,grab,startX:e.clientX,startY:e.clientY,ghost:null,moved:false};
+ blocksDrag={id:e.pointerId,index,shape,source,capture:source,pointerType:e.pointerType,grab,startX:e.clientX,startY:e.clientY,ghost:null,moved:false,fit:null,lastX:null,lastY:null};
  try{source.setPointerCapture(e.pointerId)}catch{}
  e.preventDefault();
 },{passive:false});
-document.addEventListener("pointermove",e=>{
+window.addEventListener("pointermove",e=>{
  const d=blocksDrag;if(!d||e.pointerId!==d.id)return;
  if(view!=="blocks"||!d.source.isConnected||blocksGame?.phase!=="place"||blocksGame.pieces[d.index]!==d.shape){blocksStopDrag();return}
  if(!d.moved&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<3)return;
  d.moved=true;e.preventDefault();blocksMoveGhost(d,e.clientX,e.clientY)
-},{passive:false});
-document.addEventListener("pointerup",e=>{
+},{passive:false,capture:true});
+window.addEventListener("pointerup",e=>{
  const d=blocksDrag;if(!d||e.pointerId!==d.id)return;
  if(!d.moved&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)>=3)d.moved=true;
- const pos=d.moved&&view==="blocks"&&d.source.isConnected&&blocksGame?.phase==="place"&&blocksGame.pieces[d.index]===d.shape?blocksMoveGhost(d,e.clientX,e.clientY):null;
+ const fit=d.moved&&view==="blocks"&&d.source.isConnected&&blocksGame?.phase==="place"&&blocksGame.pieces[d.index]===d.shape?blocksDropTarget(d,e.clientX,e.clientY):null;
  if(d.moved){blocksSuppressClick=Date.now()+350;e.preventDefault()}
  blocksStopDrag();
- if(pos?.valid){blocksTryAt(d.index,pos.row,pos.col)}
+ if(fit){blocksTryAt(d.index,fit.row,fit.col)}
 
-},{passive:false});
-document.addEventListener("pointercancel",e=>{if(blocksDrag?.id===e.pointerId)blocksStopDrag()});
-document.addEventListener("lostpointercapture",e=>{if(blocksDrag?.id===e.pointerId)blocksStopDrag()});
+},{passive:false,capture:true});
+window.addEventListener("pointercancel",e=>{if(blocksDrag?.id===e.pointerId)blocksStopDrag()},{capture:true});
+// Pointer capture may be transferred by the browser; window listeners still track the gesture.
+window.addEventListener("blur",()=>{blocksStopDrag();blocksStopKeyboard()});
 document.addEventListener("click",e=>{if(blocksSuppressClick>Date.now()&&e.detail!==0&&e.target.closest?.(".blocks-panel")){blocksSuppressClick=0;e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener("dragstart",e=>{if(e.target.closest?.(".blocks-piece"))e.preventDefault()});
 window.addEventListener("resize",()=>{blocksStopDrag();blocksStopKeyboard()});
