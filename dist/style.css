@@ -176,3 +176,16 @@ dialog{max-height:85dvh;overflow:auto}
 
 .book-group summary>span{flex:1;min-width:0}
 .book-group summary .book-range{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
+.section-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.exam-tabs{display:flex;gap:8px;margin:12px 0}
+.exam-tabs button{flex:1;border:1px solid var(--line);background:transparent;border-radius:9px;padding:10px 6px;font-weight:600;color:var(--muted)}
+.exam-tabs button.active{border-color:var(--red);color:var(--red)}
+.book-reference{display:block;font-size:11px;line-height:1.45;color:var(--muted);margin-top:3px;font-weight:400}
+.study-timer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.timer-display,.timer-actions{display:flex;align-items:center;gap:8px;min-width:0}
+.timer-value{font-size:19px;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.03em}
+.timer-display small{font-size:12px;color:var(--muted)}
+.timer-display select{font-size:12px;background:transparent;color:var(--muted);border:0;padding:3px}
+.timer-actions button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.timer-actions .timer-start{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:350px){.timer-actions button{padding:7px 5px}.timer-value{font-size:17px}.timer-display,.timer-actions{gap:4px}}
