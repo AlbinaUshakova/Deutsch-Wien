@@ -355,3 +355,14 @@ dialog{max-height:85dvh;overflow:auto}
 .hours-summary{flex-wrap:wrap;gap:6px 12px}
 .today-line strong{white-space:nowrap;font-size:15px}
 @media(max-width:380px){.today-line strong{font-size:13px}.checkpoint-scores{grid-template-columns:1fr}}
+
+/* Starter pronunciation notes stay next to the translation; ordinary rows remain unchanged. */
+.starter-info:empty{display:none}
+.starter-info{margin:5px 0 0 30px}
+.starter-reading{font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.starter-ipa{font-variant-numeric:tabular-nums}
+.starter-reading a{color:var(--red);text-decoration:none;font-weight:600;margin-left:5px;white-space:nowrap}
+.starter-suggestion{display:block;color:var(--muted)}
+.vocab-summary{flex-wrap:wrap;gap:8px 12px}
+.vocab-summary #vocab-progress{margin-right:auto}
+@media(min-width:900px){.starter-info{grid-column:2;margin:0;align-self:start}.vocab-entry:has(.starter-reading){row-gap:3px}}
