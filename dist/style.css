@@ -421,3 +421,12 @@ dialog{max-height:85dvh;overflow:auto}
 @media(min-width:900px){.blocks-layout{grid-template-areas:"board quiz";grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(15px,2vw,28px);align-items:start}.blocks-question{background:var(--bg);padding:18px}.blocks-answers button{background:var(--paper)}.blocks-header{margin-bottom:25px}.blocks-board{gap:5px}.blocks-question h3{font-size:clamp(25px,2.4vw,35px)}}
 @media(min-width:1180px){.blocks-play{max-width:500px}.blocks-panel{max-width:1000px;margin:0 auto}.blocks-question{padding:24px}}
 @media(max-width:380px){.blocks-header h2{font-size:26px}.blocks-score{gap:12px}.blocks-score strong{font-size:23px}.blocks-question{padding:12px}.blocks-board{gap:3px}.blocks-board-wrap{padding:5px}.blocks-tray{gap:5px}.blocks-piece{height:74px}.blocks-under p{font-size:12px}}
+/* Keep the board and all three pieces visible together on laptop displays. */
+@media(min-width:900px){
+ .blocks-layout{grid-template-areas:"board quiz" "board tray" "board under";grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;row-gap:12px;align-items:start}
+ .blocks-play{display:contents}
+ .blocks-board-wrap{grid-area:board;width:100%;max-width:min(460px,max(260px,calc(100dvh - 280px)));justify-self:center;align-self:start}
+ .blocks-tray{grid-area:tray;margin:0}
+ .blocks-under{grid-area:under;margin:0;align-self:start}
+}
+@media(min-width:900px) and (max-height:650px){.blocks-header{margin-bottom:12px}.blocks-question{padding:12px}.blocks-question h3{margin:5px 0 9px}.blocks-piece{height:69px}.blocks-answers button{min-height:40px;padding:7px}}
