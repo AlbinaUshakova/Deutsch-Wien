@@ -77,7 +77,7 @@ function blocksDeal(random=Math.random){
 function blocksAnswer(g,index,random=Math.random){
  if(g.phase!=="quiz"||!g.question||!Number.isInteger(index)||index<0||index>=4||g.question.wrong.includes(index))return false;
  if(index!==g.question.correct){g.question.wrong.push(index);return false}
- g.answered++;g.gain=0;g.pieces=blocksDeal(random);g.selected=0;g.phase=blocksAnyFit(g)?"place":"over";return true;
+ g.answered++;g.gain=0;g.pieces=blocksDeal(random);g.selected=null;g.phase=blocksAnyFit(g)?"place":"over";return true;
 }
 function blocksPlace(g,index,row,col,pool,random=Math.random){
  if(g.phase!=="place"||!Number.isInteger(index)||index<0||index>2)return false;
@@ -88,7 +88,7 @@ function blocksPlace(g,index,row,col,pool,random=Math.random){
  if(g.pieces.every(x=>x===null)){
   g.phase="quiz";g.selected=null;g.question=blocksQuestion(g,pool,random);
  }else{
-  g.selected=g.pieces.findIndex(x=>x!==null&&blocksFits(g.board,x));if(g.selected<0){g.selected=null;g.phase="over"}
+  g.selected=null;if(!blocksAnyFit(g))g.phase="over"
  }
  return true;
 }
@@ -104,7 +104,7 @@ function blocksValidGame(g){
 let blocksGame=null,blocksBest=0,blocksLoaded=false,blocksFocusCell=0;
 function blocksLoad(){
  if(blocksLoaded)return;blocksLoaded=true;
- try{const data=JSON.parse(localStorage.getItem(BLOCKS_STORE)||"null");if(data){if(Number.isSafeInteger(data.best)&&data.best>=0)blocksBest=data.best;if(blocksValidGame(data.game))blocksGame=data.game}}catch{}
+ try{const data=JSON.parse(localStorage.getItem(BLOCKS_STORE)||"null");if(data){if(Number.isSafeInteger(data.best)&&data.best>=0)blocksBest=data.best;if(blocksValidGame(data.game)){blocksGame=data.game;blocksGame.selected=null}}}catch{}
 }
 function blocksSave(){
  if(blocksGame)blocksBest=Math.max(blocksBest,blocksGame.score);
@@ -129,20 +129,31 @@ function blocksMini(shape,color){
  return '<span class="blocks-mini" aria-hidden="true" style="--piece-width:'+width+';--piece-height:'+height+'">'+Array.from({length:width*height},(_,i)=>'<i '+(filled.has(i)?'class="blocks-mini-cell blocks-color-'+color+'" data-piece-row="'+Math.floor(i/width)+'" data-piece-col="'+i%width+'"':'')+'></i>').join("")+'</span>';
 }
 function blocksBoard(g){
- return '<div class="blocks-board" aria-label="Игровое поле 8 на 8">'+g.board.map((v,i)=>'<button type="button" class="blocks-cell'+(v?' blocks-color-'+v:'')+'" data-block-cell="'+i+'" tabindex="'+(i===blocksFocusCell?0:-1)+'" '+(g.phase!=="place"?'disabled':'')+' aria-label="Строка '+(Math.floor(i/BLOCKS_SIZE)+1)+', столбец '+(i%BLOCKS_SIZE+1)+(v?', занято':', свободно')+'"></button>').join("")+'</div>';
+ return '<div class="blocks-board" role="img" aria-label="Игровое поле 8 на 8 · занято '+g.board.filter(Boolean).length+' клеток">'+g.board.map((v,i)=>'<span class="blocks-cell'+(v?' blocks-color-'+v:'')+'" data-block-cell="'+i+'" aria-hidden="true"></span>').join("")+'</div>';
 }
 function blocksTray(g){
  return '<div class="blocks-tray" aria-label="Фигуры">'+g.pieces.map((shape,i)=>{
  if(shape===null)return '<div class="blocks-piece-slot blocks-placeholder" aria-hidden="true"></div>';
- const available=g.phase==="place",fits=available&&blocksFits(g.board,shape),selected=g.selected===i;
- return '<div class="blocks-piece-slot"><button type="button" class="blocks-piece'+(selected?' selected':'')+(!fits?' unavailable':'')+'" data-block-piece="'+i+'" '+(available?'':'disabled')+' aria-pressed="'+selected+'" aria-label="Фигура '+(i+1)+(fits?'':', нет свободного места')+'">'+blocksMini(shape,i+1)+'</button></div>'
+ const available=g.phase==="place",fits=available&&blocksFits(g.board,shape);
+ return '<div class="blocks-piece-slot"><button type="button" class="blocks-piece'+(!fits?' unavailable':'')+'" data-block-piece="'+i+'" '+(available?'':'disabled')+' aria-label="Фигура '+(i+1)+(fits?', для клавиатуры: Enter — взять, стрелки — переместить, Enter — поставить':', нет свободного места')+'">'+blocksMini(shape,i+1)+'</button></div>'
  }).join("")+'</div>';
+}
+function blocksQuestionReading(q){
+ const ipa=ipaFor(q.de);
+ if(ipa)return '<span class="blocks-ipa" lang="de-fonipa" title="IPA · словарное произношение">['+escapeAttr(ipa)+']</span>';
+ // Preserve a verified starter transcription if the word has an exceptional entry.
+ for(const [key,row] of Object.entries(STARTER_TRANSLATIONS)){
+  const article=articleText(key),de=translationFor(key);
+  if(de===row[0]&&(article?article+" "+de:de)===q.de&&row[1])return '<span class="blocks-ipa" lang="de-fonipa">['+escapeAttr(row[1])+']</span>';
+ }
+ const query=dictionaryQuery(q.de);
+ return query?'<a class="blocks-ipa blocks-ipa-link" href="'+LEO_URL+encodeURIComponent(query)+'" target="_blank" rel="noopener noreferrer">Произношение ↗</a>':"";
 }
 function blocksQuiz(g,pool){
  if(g.phase==="over")return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Игра окончена</span><h3>Нет места для фигур</h3><div class="blocks-result"><strong>'+g.score+'</strong><span>очков · '+g.answered+' слов</span></div><button type="button" class="primary full" data-block-new>Играть ещё</button></div></div>';
  const q=g.question;if(!q)return '<div class="blocks-quiz"><p class="note">Нет доступных слов для следующего вопроса.</p></div>';
- if(g.phase==="place")return '<div class="blocks-quiz"><div class="blocks-question blocks-placement"><span class="blocks-correct">✓ Верно</span><h3>Размести фигуры</h3>'+blocksTray(g)+'<p class="note">Перетащи фигуру на поле или выбери её и клетку.</p></div></div>';
- return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Выбери перевод</span><h3 lang="de">'+escapeAttr(q.de)+'</h3><div class="blocks-answers">'+q.options.map((answer,i)=>'<button type="button" data-block-answer="'+i+'" '+(q.wrong.includes(i)?'class="wrong" disabled':'')+'>'+escapeAttr(answer)+'</button>').join("")+'</div><p class="blocks-feedback" role="status">'+(q.wrong.length?'Попробуй ещё раз.':'')+'</p></div></div>';
+ if(g.phase==="place")return '<div class="blocks-quiz"><div class="blocks-question blocks-placement"><span class="blocks-correct">✓ Верно</span><h3>Размести фигуры</h3>'+blocksTray(g)+'<p class="note">Перетащи фигуры на поле.</p></div></div>';
+ return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Выбери перевод</span><div class="blocks-word"><h3 lang="de">'+escapeAttr(q.de)+'</h3>'+blocksQuestionReading(q)+'</div><div class="blocks-answers">'+q.options.map((answer,i)=>'<button type="button" data-block-answer="'+i+'" '+(q.wrong.includes(i)?'class="wrong" disabled':'')+'>'+escapeAttr(answer)+'</button>').join("")+'</div><p class="blocks-feedback" role="status">'+(q.wrong.length?'Попробуй ещё раз.':'')+'</p></div></div>';
 }
 function blocksAddLessonWord(n,de,ru){
  n=Number(n);de=String(de||"").trim();ru=String(ru||"").trim();
@@ -178,36 +189,27 @@ function blocks(){
 }
 function blocksRefresh(focus){
  if(view!=="blocks")return;
+ blocksStopKeyboard();
  const panel=document.querySelector('.workspace-content[data-view="blocks"]');if(!panel){render();return}
  panel.innerHTML=blocks();
  if(focus){const el=panel.querySelector(focus);el?.focus({preventScroll:true})}
 }
-function blocksSelect(index,refresh=true){
- const g=blocksGame;if(!g||g.phase!=="place"||g.pieces[index]==null)return false;
- g.selected=index;blocksSave();
- if(refresh)blocksRefresh('[data-block-piece="'+index+'"]');
- else document.querySelectorAll("[data-block-piece]").forEach(el=>{const yes=Number(el.dataset.blockPiece)===index;el.classList.toggle("selected",yes);el.setAttribute("aria-pressed",String(yes))});
- return true;
-}
-function blocksPreviewAt(r,c){
+function blocksPreviewAt(r,c,index){
  document.querySelectorAll(".blocks-cell.preview,.blocks-cell.invalid-preview").forEach(el=>el.classList.remove("preview","invalid-preview"));
- const g=blocksGame;if(!g||g.phase!=="place"||g.selected===null||!Number.isInteger(r)||!Number.isInteger(c))return;
- const shape=g.pieces[g.selected],ok=blocksCanPlace(g.board,shape,r,c);
+ const g=blocksGame;if(!g||g.phase!=="place"||!Number.isInteger(index)||g.pieces[index]==null||!Number.isInteger(r)||!Number.isInteger(c))return;
+ const shape=g.pieces[index],ok=blocksCanPlace(g.board,shape,r,c);
  for(const [y,x] of BLOCKS_SHAPES[shape]){
   const row=r+y,col=c+x;if(row<0||col<0||row>=BLOCKS_SIZE||col>=BLOCKS_SIZE)continue;
   document.querySelector('[data-block-cell="'+(row*BLOCKS_SIZE+col)+'"]')?.classList.add(ok?"preview":"invalid-preview");
  }
 }
-function blocksPreview(cell){if(!Number.isInteger(cell)){blocksPreviewAt(null,null);return}blocksPreviewAt(Math.floor(cell/BLOCKS_SIZE),cell%BLOCKS_SIZE)}
-function blocksTryAt(row,col){
- const g=blocksGame;if(!g||g.phase!=="place"||g.selected===null)return false;
- if(!blocksPlace(g,g.selected,row,col,blocksWordPool())){
-  const el=document.querySelector("#blocks-status");if(el)el.textContent="Здесь фигура не помещается.";blocksPreviewAt(row,col);return false
+function blocksTryAt(index,row,col,keyboard=false){
+ const g=blocksGame;if(!g||g.phase!=="place"||g.pieces[index]==null)return false;
+ if(!blocksPlace(g,index,row,col,blocksWordPool())){
+  const el=document.querySelector("#blocks-status");if(el)el.textContent="Здесь фигура не помещается.";return false
  }
- const i=Math.max(0,Math.min(BLOCKS_SIZE*BLOCKS_SIZE-1,row*BLOCKS_SIZE+col));
- blocksFocusCell=i;blocksSave();blocksRefresh(g.phase==="place"?'[data-block-cell="'+i+'"]':g.phase==="quiz"?"[data-block-answer]":"[data-block-new]");return true;
+ blocksSave();blocksRefresh(keyboard?(g.phase==="place"?"[data-block-piece]:not([disabled])":g.phase==="quiz"?"[data-block-answer]":"[data-block-new]"):null);return true;
 }
-function blocksTryCell(i){return blocksTryAt(Math.floor(i/BLOCKS_SIZE),i%BLOCKS_SIZE)}
 function blocksClick(d){
  if(Object.hasOwn(d,"blockAdd")){blocksAddDialog();return true}
  const g=blocksGame;
@@ -216,13 +218,12 @@ function blocksClick(d){
   blocksGame=blocksNewGame();blocksGame.question=blocksQuestion(blocksGame,blocksWordPool());blocksFocusCell=0;blocksSave();blocksRefresh("[data-block-answer]");return true
  }
  if(Object.hasOwn(d,"blockAnswer")&&g){const index=Number(d.blockAnswer),wasCorrect=blocksAnswer(g,index);blocksSave();blocksRefresh(wasCorrect?(g.phase==="place"?"[data-block-piece]":"[data-block-new]"):'[data-block-answer]:not([disabled])');return true}
- if(Object.hasOwn(d,"blockPiece")){blocksSelect(Number(d.blockPiece),false);return true}
- if(Object.hasOwn(d,"blockCell")){blocksTryCell(Number(d.blockCell));return true}
+ if(Object.hasOwn(d,"blockPiece")||Object.hasOwn(d,"blockCell"))return true;
  return false;
 }
 // Pointer-based drag; the grabbed occupied tile is retained when the preview
 // expands to the actual board tile size. No native HTML drag image/card.
-let blocksDrag=null,blocksSuppressClick=0;
+let blocksDrag=null,blocksSuppressClick=0,blocksKeyboard=null;
 function blocksBoardGeometry(){
  const first=document.querySelector('[data-block-cell="0"]'),right=document.querySelector('[data-block-cell="1"]'),bottom=document.querySelector('[data-block-cell="'+BLOCKS_SIZE+'"]');
  if(!first||!right||!bottom)return null;
@@ -253,7 +254,7 @@ function blocksMoveGhost(d,x,y){
  const valid=pos.inside&&blocksCanPlace(blocksGame.board,d.shape,pos.row,pos.col);
  d.ghost.style.left=(pos.inside?pos.snapX:pos.left)+"px";d.ghost.style.top=(pos.inside?pos.snapY:pos.top)+"px";
  d.ghost.classList.toggle("invalid",pos.inside&&!valid);
- if(pos.inside)blocksPreviewAt(pos.row,pos.col);else blocksPreviewAt(null,null);
+ if(pos.inside)blocksPreviewAt(pos.row,pos.col,d.index);else blocksPreviewAt(null,null);
  return {...pos,valid};
 }
 function blocksStopDrag(){
@@ -268,7 +269,8 @@ document.addEventListener("pointerdown",e=>{
  const tile=e.target.closest?.(".blocks-mini-cell"),source=tile?.closest("[data-block-piece]");
  if(!tile||!source||blocksGame?.phase!=="place")return;
  const index=Number(source.dataset.blockPiece),shape=blocksGame.pieces[index];
- if(shape===null||!blocksSelect(index,false))return;
+ if(shape==null)return;
+ blocksStopKeyboard();
  const rect=tile.getBoundingClientRect();if(!rect.width||!rect.height)return;
  const grab={row:Number(tile.dataset.pieceRow),col:Number(tile.dataset.pieceCol),fx:Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),fy:Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))};
  blocksDrag={id:e.pointerId,index,shape,source,capture:tile,grab,startX:e.clientX,startY:e.clientY,ghost:null,moved:false};
@@ -287,15 +289,51 @@ document.addEventListener("pointerup",e=>{
  const pos=d.moved&&view==="blocks"&&d.source.isConnected&&blocksGame?.phase==="place"&&blocksGame.pieces[d.index]===d.shape?blocksMoveGhost(d,e.clientX,e.clientY):null;
  if(d.moved){blocksSuppressClick=Date.now()+350;e.preventDefault()}
  blocksStopDrag();
- if(pos?.valid){blocksTryAt(pos.row,pos.col)}
+ if(pos?.valid){blocksTryAt(d.index,pos.row,pos.col)}
  else if(d.moved&&pos?.inside){const el=document.querySelector("#blocks-status");if(el)el.textContent="Здесь фигура не помещается."}
 },{passive:false});
 document.addEventListener("pointercancel",e=>{if(blocksDrag?.id===e.pointerId)blocksStopDrag()});
 document.addEventListener("lostpointercapture",e=>{if(blocksDrag?.id===e.pointerId)blocksStopDrag()});
 document.addEventListener("click",e=>{if(blocksSuppressClick>Date.now()&&e.detail!==0&&e.target.closest?.(".blocks-panel")){blocksSuppressClick=0;e.preventDefault();e.stopImmediatePropagation()}},true);
-document.addEventListener("pointerover",e=>{if(blocksDrag||e.pointerType==="touch")return;const b=e.target.closest?.("[data-block-cell]");if(b)blocksPreview(Number(b.dataset.blockCell))});
-document.addEventListener("pointerout",e=>{if(!blocksDrag&&e.target.closest?.(".blocks-board")&&!e.relatedTarget?.closest?.(".blocks-board"))blocksPreview(null)});
 document.addEventListener("dragstart",e=>{if(e.target.closest?.(".blocks-piece"))e.preventDefault()});
-window.addEventListener("resize",()=>blocksStopDrag());
-document.addEventListener("visibilitychange",()=>{if(document.hidden)blocksStopDrag()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&blocksDrag){blocksStopDrag();return}const b=e.target.closest?.("[data-block-cell]");if(!b||view!=="blocks")return;const i=Number(b.dataset.blockCell),r=Math.floor(i/BLOCKS_SIZE),c=i%BLOCKS_SIZE,offset={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!offset)return;e.preventDefault();const next=Math.max(0,Math.min(BLOCKS_SIZE-1,r+offset[0]))*BLOCKS_SIZE+Math.max(0,Math.min(BLOCKS_SIZE-1,c+offset[1]));b.tabIndex=-1;const cell=document.querySelector('[data-block-cell="'+next+'"]');if(cell){cell.tabIndex=0;blocksFocusCell=next;cell.focus();blocksPreview(next)}});
+window.addEventListener("resize",()=>{blocksStopDrag();blocksStopKeyboard()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){blocksStopDrag();blocksStopKeyboard()}});
+// Keyboard equivalent: pick up with Enter/Space, move with arrows, drop with Enter.
+// Pointer clicks on either the board or a shape never place anything.
+function blocksStopKeyboard(){
+ if(!blocksKeyboard)return;
+ blocksKeyboard.source?.classList.remove("keyboard-dragging");blocksKeyboard=null;blocksPreviewAt(null,null);
+}
+function blocksKeyboardPreview(){
+ const d=blocksKeyboard;if(!d)return;
+ blocksPreviewAt(d.row,d.col,d.index);const status=document.querySelector("#blocks-status");
+ if(status)status.textContent="Строка "+(d.row+1)+", столбец "+(d.col+1)+(blocksCanPlace(blocksGame.board,d.shape,d.row,d.col)?" · Enter: поставить":" · здесь нет места");
+}
+document.addEventListener("keydown",e=>{
+ if(view!=="blocks")return;
+ if(e.key==="Escape"){if(blocksDrag){blocksStopDrag();e.preventDefault()}if(blocksKeyboard){blocksStopKeyboard();e.preventDefault()}return}
+ if(blocksDrag)return;
+ const source=e.target.closest?.("[data-block-piece]"),activate=e.key==="Enter"||e.key===" ";
+ if(!source||blocksGame?.phase!=="place")return;
+ const index=Number(source.dataset.blockPiece),shape=blocksGame.pieces[index];if(shape==null)return;
+ if(blocksKeyboard&&(blocksKeyboard.index!==index||!blocksKeyboard.source.isConnected))blocksStopKeyboard();
+ if(activate){
+  e.preventDefault();
+  if(blocksKeyboard){
+   const d=blocksKeyboard;
+   if(blocksCanPlace(blocksGame.board,d.shape,d.row,d.col)){blocksStopKeyboard();blocksTryAt(d.index,d.row,d.col,true)}
+   else blocksKeyboardPreview();
+  }else{
+   let first=null;
+   for(let r=0;r<BLOCKS_SIZE&&!first;r++)for(let c=0;c<BLOCKS_SIZE;c++)if(blocksCanPlace(blocksGame.board,shape,r,c)){first={row:r,col:c};break}
+   if(!first)return;
+   blocksKeyboard={index,shape,source,...first};source.classList.add("keyboard-dragging");blocksKeyboardPreview();
+  }
+  return
+ }
+ if(!blocksKeyboard)return;
+ const offset={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!offset)return;
+ e.preventDefault();const d=blocksKeyboard,shapeCells=BLOCKS_SHAPES[d.shape],maxRow=BLOCKS_SIZE-1-Math.max(...shapeCells.map(x=>x[0])),maxCol=BLOCKS_SIZE-1-Math.max(...shapeCells.map(x=>x[1]));
+ d.row=Math.max(0,Math.min(maxRow,d.row+offset[0]));d.col=Math.max(0,Math.min(maxCol,d.col+offset[1]));blocksKeyboardPreview();
+});
+document.addEventListener("focusout",e=>{if(blocksKeyboard&&e.target===blocksKeyboard.source&&!e.relatedTarget?.closest?.("[data-block-piece]"))blocksStopKeyboard()});

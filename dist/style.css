@@ -456,3 +456,9 @@ dialog{max-height:85dvh;overflow:auto}
 .blocks-add-result{min-height:2.8em;margin-bottom:0}
 .lesson-word-game-note{grid-column:1/-1;font-size:12px;margin:3px 0 0}
 @media(max-width:380px){.blocks-meta{gap:0 3px}.blocks-meta .blocks-add{font-size:12px;padding-inline:2px}.blocks-meta .minor{font-size:12px}}
+/* The grid is a drop target, never a click-to-place control. */
+.blocks-cell{display:block;cursor:default}
+.blocks-board{user-select:none;-webkit-user-select:none}
+.blocks-piece.keyboard-dragging .blocks-mini-cell{outline:2px solid var(--red);outline-offset:1px}
+
+.blocks-word{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:10px 0 14px;min-width:0}.blocks-word h3{margin:0}.blocks-ipa{font-size:15px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}.blocks-ipa-link{font-size:13px;text-decoration:underline;text-underline-offset:3px}

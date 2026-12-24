@@ -1,5 +1,5 @@
-const CACHE="deutsch-wien-shell-v35";
-const ASSETS=["./","./index.html","./style.css?v=35","./app.js?v=35","./blocks.js?v=35","./pronunciation.js?v=35","./pronunciation-sources.txt","./study-references.js?v=35","./listvin.js?v=35","./topics.js","./vocabulary.js?v=35","./translations.js?v=35","./genders.js?v=35","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png"];
+const CACHE="deutsch-wien-shell-v36";
+const ASSETS=["./","./index.html","./style.css?v=36","./app.js?v=36","./blocks.js?v=36","./pronunciation.js?v=36","./pronunciation-sources.txt","./study-references.js?v=36","./listvin.js?v=36","./topics.js","./vocabulary.js?v=36","./translations.js?v=36","./genders.js?v=36","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("deutsch-wien-shell-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{const req=event.request;if(req.method!=="GET"||new URL(req.url).origin!==self.location.origin)return;if(req.mode==="navigate"){event.respondWith(fetch(req).catch(()=>caches.match("./index.html")));return;}event.respondWith(caches.match(req).then(cached=>cached||fetch(req)));});
