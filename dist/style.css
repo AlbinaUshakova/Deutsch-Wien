@@ -450,3 +450,9 @@ dialog{max-height:85dvh;overflow:auto}
 .blocks-drag-ghost.invalid{opacity:.62;filter:none}
 @media(max-width:899px){.blocks-layout{gap:10px}.blocks-placement .blocks-tray{min-height:83px}.blocks-piece-slot,.blocks-piece-slot.blocks-placeholder{min-height:75px}.blocks-mini{width:min(100%,calc(var(--piece-width)*25px + (var(--piece-width) - 1)*2px))}.blocks-placement h3{margin:7px 0 10px;font-size:24px}}
 @media(min-width:900px){.blocks-layout{grid-template-areas:"board quiz" "board under";grid-template-rows:auto 1fr;row-gap:12px}.blocks-play{display:contents}.blocks-placement .blocks-tray{min-height:110px}.blocks-piece-slot,.blocks-piece-slot.blocks-placeholder{min-height:104px}.blocks-under{grid-area:under}}
+.blocks-meta{display:flex;align-items:center;flex-wrap:wrap;gap:2px 9px}
+.blocks-meta .blocks-add{font-size:13px;min-height:32px;padding:4px 5px;white-space:nowrap}
+.blocks-empty-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.blocks-add-result{min-height:2.8em;margin-bottom:0}
+.lesson-word-game-note{grid-column:1/-1;font-size:12px;margin:3px 0 0}
+@media(max-width:380px){.blocks-meta{gap:0 3px}.blocks-meta .blocks-add{font-size:12px;padding-inline:2px}.blocks-meta .minor{font-size:12px}}

@@ -27,7 +27,9 @@ function blocksWordPool(){
  }
  for(const [id,list] of Object.entries(state.extraWords)){
   if(!/^lesson-(?:[0-9]|[12][0-9]|3[0-2])$/.test(id))continue;
-  for(const item of list)if(isExtraDone(id,item))add(item.de,item.ru,"0");
+  // Words entered by the learner in a textbook lesson are available for practice,
+  // without falsely marking them mastered in the study tracker.
+  for(const item of list)add(item.de,item.ru,"0");
  }
  return [...byGerman.values()];
 }
@@ -142,11 +144,36 @@ function blocksQuiz(g,pool){
  if(g.phase==="place")return '<div class="blocks-quiz"><div class="blocks-question blocks-placement"><span class="blocks-correct">✓ Верно</span><h3>Размести фигуры</h3>'+blocksTray(g)+'<p class="note">Перетащи фигуру на поле или выбери её и клетку.</p></div></div>';
  return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Выбери перевод</span><h3 lang="de">'+escapeAttr(q.de)+'</h3><div class="blocks-answers">'+q.options.map((answer,i)=>'<button type="button" data-block-answer="'+i+'" '+(q.wrong.includes(i)?'class="wrong" disabled':'')+'>'+escapeAttr(answer)+'</button>').join("")+'</div><p class="blocks-feedback" role="status">'+(q.wrong.length?'Попробуй ещё раз.':'')+'</p></div></div>';
 }
+function blocksAddLessonWord(n,de,ru){
+ n=Number(n);de=String(de||"").trim();ru=String(ru||"").trim();
+ if(!Number.isInteger(n)||n<1||n>32||!de||!ru||de.length>500||ru.length>300||!/[a-zäöüß]/i.test(de))return {status:"invalid"};
+ const id="lesson-"+n,pair=canonicalPair(ru,de),list=extraList(id);
+ if(list.some(x=>canonicalPair(x.ru,x.de)===pair))return {status:"duplicate"};
+ (state.extraWords[id]||(state.extraWords[id]=[])).push({id:newId(),ru,de,done:false});
+ const ok=save();
+ return {status:ok?"added":"unsaved"};
+}
+function blocksAddDialog(){
+ const current=Math.max(1,state.book.current);
+ openDialog("Слово из учебника",'<form id="blocks-word-form"><label class="field">Урок<select name="lesson" required>'+LISTVIN_LESSONS.filter(l=>l.n>0).map(l=>'<option value="'+l.n+'" '+(l.n===current?'selected':'')+'>Урок '+l.n+' · '+escapeAttr(l.ru)+'</option>').join("")+'</select></label><label class="field">Немецкое слово<input name="de" lang="de" autocomplete="off" spellcheck="false" placeholder="С артиклем, если есть" maxlength="500" required></label><label class="field">Русский перевод<input name="ru" lang="ru" placeholder="Перевод" maxlength="300" required></label><button type="submit" class="primary full">Добавить в игру</button><p class="blocks-add-result note" id="blocks-add-result" role="status">Слово также появится в «Мои слова» выбранного урока.</p></form>');
+ const form=$("#blocks-word-form");
+ form.elements.de.focus();
+ form.addEventListener("submit",e=>{
+  e.preventDefault();
+  const result=blocksAddLessonWord(form.elements.lesson.value,form.elements.de.value,form.elements.ru.value),message=$("#blocks-add-result");
+  if(result.status==="invalid"){message.textContent="Введи немецкое слово и русский перевод.";return}
+  if(result.status==="duplicate"){message.textContent="Это слово уже есть в выбранном уроке.";return}
+  if(result.status==="unsaved"){message.textContent="Слово добавлено, но сохранить данные не удалось.";blocksRefresh();return}
+  message.textContent="Добавлено · слов в игре: "+blocksWordPool().length;
+  form.elements.de.value="";form.elements.ru.value="";form.elements.de.focus();
+  blocksRefresh();
+ });
+}
 function blocks(){
  const pool=blocksWordPool(),eligible=blocksEligible(pool);blocksEnsure(pool);
  const g=blocksGame;
- if(!eligible.length)return '<section class="blocks-empty"><div class="between"><h2>Блоки</h2><span class="minor">'+pool.length+' слов</span></div><p class="note">Отметь лексику в учебнике или выучи свои слова. Для игры нужны минимум 4 разных слова.</p><button class="primary" data-section="book">К учебнику</button></section>';
- return '<section class="blocks-panel"><div class="blocks-header"><div><h2>Блоки</h2><p class="minor">'+eligible.length+' слов из учебника</p></div><div class="blocks-score"><div><span>Очки</span><strong>'+g.score+'</strong></div><div><span>Рекорд</span><strong>'+blocksBest+'</strong></div></div></div>'+
+ if(!eligible.length)return '<section class="blocks-empty"><div class="between"><h2>Блоки</h2><span class="minor">'+pool.length+' слов</span></div><p class="note">Отметь лексику в учебнике или добавь слова с переводом. Для игры нужны минимум 4 разных слова.</p><div class="blocks-empty-actions"><button class="primary" data-block-add>+ Слово из учебника</button><button class="text-button" data-section="book">К учебнику</button></div></section>';
+ return '<section class="blocks-panel"><div class="blocks-header"><div><h2>Блоки</h2><div class="blocks-meta"><p class="minor">'+pool.length+' слов из учебника</p><button type="button" class="text-button blocks-add" data-block-add>+ Слово</button></div></div><div class="blocks-score"><div><span>Очки</span><strong>'+g.score+'</strong></div><div><span>Рекорд</span><strong>'+blocksBest+'</strong></div></div></div>'+
  '<div class="blocks-layout">'+blocksQuiz(g,pool)+'<div class="blocks-play"><div class="blocks-board-wrap">'+blocksBoard(g)+'</div><div class="blocks-under"><p class="minor" id="blocks-status" role="status">'+(g.gain?'+'+g.gain+' очков · ':'')+(g.phase==="quiz"?'Ответь, чтобы получить 3 фигуры.':g.phase==="over"?'Игра окончена.':'Осталось фигур: '+g.pieces.filter(x=>x!==null).length)+'</p><button class="text-button blocks-reset" type="button" data-block-new aria-label="Начать новую игру">Заново</button></div></div></div></section>';
 }
 function blocksRefresh(focus){
@@ -182,6 +209,7 @@ function blocksTryAt(row,col){
 }
 function blocksTryCell(i){return blocksTryAt(Math.floor(i/BLOCKS_SIZE),i%BLOCKS_SIZE)}
 function blocksClick(d){
+ if(Object.hasOwn(d,"blockAdd")){blocksAddDialog();return true}
  const g=blocksGame;
  if(Object.hasOwn(d,"blockNew")){
   if(g&&g.phase!=="over"&&(g.answered>0||g.score>0)&&!confirm("Начать новую игру? Текущий результат останется в рекорде."))return true;
