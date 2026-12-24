@@ -366,3 +366,8 @@ dialog{max-height:85dvh;overflow:auto}
 .timer-compact button{min-height:40px;padding:8px 13px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--red);font-size:13px;font-weight:650;white-space:nowrap}
 .timer-compact button:hover{border-color:var(--red);background:var(--paper)}
 @media(min-width:900px){.workspace-rail .timer-compact{justify-content:stretch;margin:0}.workspace-rail .timer-compact button{width:100%;min-height:38px;text-align:center}}
+.word-references{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;line-height:1.5;margin-top:3px}
+.word-references a{color:var(--muted,#666);text-decoration:underline;text-underline-offset:2px}
+.book-vocab-check{background:none;border:0;padding:5px 0 10px 30px;color:var(--muted,#666);text-align:left;font-size:12px;cursor:pointer}
+.goethe-review{width:100%;margin-bottom:10px}
+.review-note{font-size:12px;line-height:1.5;color:var(--muted,#666);margin:0 0 12px}
