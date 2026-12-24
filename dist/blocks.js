@@ -124,22 +124,22 @@ function blocksEnsure(pool){
 }
 function blocksMini(shape,color){
  const cells=BLOCKS_SHAPES[shape],height=Math.max(...cells.map(x=>x[0]))+1,width=Math.max(...cells.map(x=>x[1]))+1,filled=new Set(cells.map(([r,c])=>r*width+c));
- return '<span class="blocks-mini" aria-hidden="true" style="--piece-width:'+width+';--piece-height:'+height+'">'+Array.from({length:width*height},(_,i)=>'<i '+(filled.has(i)?'class="blocks-mini-cell blocks-color-'+color+'"':'')+'></i>').join("")+'</span>';
+ return '<span class="blocks-mini" aria-hidden="true" style="--piece-width:'+width+';--piece-height:'+height+'">'+Array.from({length:width*height},(_,i)=>'<i '+(filled.has(i)?'class="blocks-mini-cell blocks-color-'+color+'" data-piece-row="'+Math.floor(i/width)+'" data-piece-col="'+i%width+'"':'')+'></i>').join("")+'</span>';
 }
 function blocksBoard(g){
  return '<div class="blocks-board" aria-label="Игровое поле 8 на 8">'+g.board.map((v,i)=>'<button type="button" class="blocks-cell'+(v?' blocks-color-'+v:'')+'" data-block-cell="'+i+'" tabindex="'+(i===blocksFocusCell?0:-1)+'" '+(g.phase!=="place"?'disabled':'')+' aria-label="Строка '+(Math.floor(i/BLOCKS_SIZE)+1)+', столбец '+(i%BLOCKS_SIZE+1)+(v?', занято':', свободно')+'"></button>').join("")+'</div>';
 }
 function blocksTray(g){
  return '<div class="blocks-tray" aria-label="Фигуры">'+g.pieces.map((shape,i)=>{
- if(shape===null)return '<div class="blocks-piece blocks-placeholder" aria-hidden="true"></div>';
+ if(shape===null)return '<div class="blocks-piece-slot blocks-placeholder" aria-hidden="true"></div>';
  const available=g.phase==="place",fits=available&&blocksFits(g.board,shape),selected=g.selected===i;
- return '<button type="button" class="blocks-piece'+(selected?' selected':'')+(!fits?' unavailable':'')+'" data-block-piece="'+i+'" '+(available?'draggable="true"':'disabled')+' aria-pressed="'+selected+'" aria-label="Фигура '+(i+1)+(fits?'':', нет свободного места')+'">'+blocksMini(shape,i+1)+'</button>'
+ return '<div class="blocks-piece-slot"><button type="button" class="blocks-piece'+(selected?' selected':'')+(!fits?' unavailable':'')+'" data-block-piece="'+i+'" '+(available?'':'disabled')+' aria-pressed="'+selected+'" aria-label="Фигура '+(i+1)+(fits?'':', нет свободного места')+'">'+blocksMini(shape,i+1)+'</button></div>'
  }).join("")+'</div>';
 }
 function blocksQuiz(g,pool){
  if(g.phase==="over")return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Игра окончена</span><h3>Нет места для фигур</h3><div class="blocks-result"><strong>'+g.score+'</strong><span>очков · '+g.answered+' слов</span></div><button type="button" class="primary full" data-block-new>Играть ещё</button></div></div>';
  const q=g.question;if(!q)return '<div class="blocks-quiz"><p class="note">Нет доступных слов для следующего вопроса.</p></div>';
- if(g.phase==="place")return '<div class="blocks-quiz"><div class="blocks-question"><span class="blocks-correct">✓ Верно</span><h3 lang="de">'+escapeAttr(q.de)+'</h3><p class="blocks-meaning">'+escapeAttr(q.ru)+'</p><p class="note">Размести все три фигуры, чтобы получить следующее слово.</p></div></div>';
+ if(g.phase==="place")return '<div class="blocks-quiz"><div class="blocks-question blocks-placement"><span class="blocks-correct">✓ Верно</span><h3>Размести фигуры</h3>'+blocksTray(g)+'<p class="note">Перетащи фигуру на поле или выбери её и клетку.</p></div></div>';
  return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Выбери перевод</span><h3 lang="de">'+escapeAttr(q.de)+'</h3><div class="blocks-answers">'+q.options.map((answer,i)=>'<button type="button" data-block-answer="'+i+'" '+(q.wrong.includes(i)?'class="wrong" disabled':'')+'>'+escapeAttr(answer)+'</button>').join("")+'</div><p class="blocks-feedback" role="status">'+(q.wrong.length?'Попробуй ещё раз.':'')+'</p></div></div>';
 }
 function blocks(){
@@ -147,7 +147,7 @@ function blocks(){
  const g=blocksGame;
  if(!eligible.length)return '<section class="blocks-empty"><div class="between"><h2>Блоки</h2><span class="minor">'+pool.length+' слов</span></div><p class="note">Отметь лексику в учебнике или выучи свои слова. Для игры нужны минимум 4 разных слова.</p><button class="primary" data-section="book">К учебнику</button></section>';
  return '<section class="blocks-panel"><div class="blocks-header"><div><h2>Блоки</h2><p class="minor">'+eligible.length+' слов из учебника</p></div><div class="blocks-score"><div><span>Очки</span><strong>'+g.score+'</strong></div><div><span>Рекорд</span><strong>'+blocksBest+'</strong></div></div></div>'+
- '<div class="blocks-layout">'+blocksQuiz(g,pool)+'<div class="blocks-play"><div class="blocks-board-wrap">'+blocksBoard(g)+'</div>'+blocksTray(g)+'<div class="blocks-under"><p class="minor" id="blocks-status" role="status">'+(g.gain?'+'+g.gain+' очков · ':'')+(g.phase==="quiz"?'Ответь, чтобы получить 3 фигуры.':g.phase==="over"?'Игра окончена.':'Выбери фигуру и клетку или перетащи её.')+'</p><button class="text-button blocks-reset" type="button" data-block-new aria-label="Начать новую игру">Заново</button></div></div></div></section>';
+ '<div class="blocks-layout">'+blocksQuiz(g,pool)+'<div class="blocks-play"><div class="blocks-board-wrap">'+blocksBoard(g)+'</div><div class="blocks-under"><p class="minor" id="blocks-status" role="status">'+(g.gain?'+'+g.gain+' очков · ':'')+(g.phase==="quiz"?'Ответь, чтобы получить 3 фигуры.':g.phase==="over"?'Игра окончена.':'Осталось фигур: '+g.pieces.filter(x=>x!==null).length)+'</p><button class="text-button blocks-reset" type="button" data-block-new aria-label="Начать новую игру">Заново</button></div></div></div></section>';
 }
 function blocksRefresh(focus){
  if(view!=="blocks")return;
@@ -162,21 +162,25 @@ function blocksSelect(index,refresh=true){
  else document.querySelectorAll("[data-block-piece]").forEach(el=>{const yes=Number(el.dataset.blockPiece)===index;el.classList.toggle("selected",yes);el.setAttribute("aria-pressed",String(yes))});
  return true;
 }
-function blocksPreview(cell){
+function blocksPreviewAt(r,c){
  document.querySelectorAll(".blocks-cell.preview,.blocks-cell.invalid-preview").forEach(el=>el.classList.remove("preview","invalid-preview"));
- const g=blocksGame;if(!g||g.phase!=="place"||g.selected===null||!Number.isInteger(cell))return;
- const shape=g.pieces[g.selected],r=Math.floor(cell/BLOCKS_SIZE),c=cell%BLOCKS_SIZE,cells=blocksCells(shape,r,c);
- if(!cells){document.querySelector('[data-block-cell="'+cell+'"]')?.classList.add("invalid-preview");return}
- const ok=blocksCanPlace(g.board,shape,r,c);
- cells.forEach(i=>document.querySelector('[data-block-cell="'+i+'"]')?.classList.add(ok?"preview":"invalid-preview"));
-}
-function blocksTryCell(i){
- const g=blocksGame;if(!g||g.phase!=="place"||g.selected===null)return;
- if(!blocksPlace(g,g.selected,Math.floor(i/BLOCKS_SIZE),i%BLOCKS_SIZE,blocksWordPool())){
-  const el=document.querySelector("#blocks-status");if(el)el.textContent="Здесь фигура не помещается.";blocksPreview(i);return
+ const g=blocksGame;if(!g||g.phase!=="place"||g.selected===null||!Number.isInteger(r)||!Number.isInteger(c))return;
+ const shape=g.pieces[g.selected],ok=blocksCanPlace(g.board,shape,r,c);
+ for(const [y,x] of BLOCKS_SHAPES[shape]){
+  const row=r+y,col=c+x;if(row<0||col<0||row>=BLOCKS_SIZE||col>=BLOCKS_SIZE)continue;
+  document.querySelector('[data-block-cell="'+(row*BLOCKS_SIZE+col)+'"]')?.classList.add(ok?"preview":"invalid-preview");
  }
- blocksFocusCell=i;blocksSave();blocksRefresh(g.phase==="place"?'[data-block-cell="'+i+'"]':g.phase==="quiz"?"[data-block-answer]":"[data-block-new]");
 }
+function blocksPreview(cell){if(!Number.isInteger(cell)){blocksPreviewAt(null,null);return}blocksPreviewAt(Math.floor(cell/BLOCKS_SIZE),cell%BLOCKS_SIZE)}
+function blocksTryAt(row,col){
+ const g=blocksGame;if(!g||g.phase!=="place"||g.selected===null)return false;
+ if(!blocksPlace(g,g.selected,row,col,blocksWordPool())){
+  const el=document.querySelector("#blocks-status");if(el)el.textContent="Здесь фигура не помещается.";blocksPreviewAt(row,col);return false
+ }
+ const i=Math.max(0,Math.min(BLOCKS_SIZE*BLOCKS_SIZE-1,row*BLOCKS_SIZE+col));
+ blocksFocusCell=i;blocksSave();blocksRefresh(g.phase==="place"?'[data-block-cell="'+i+'"]':g.phase==="quiz"?"[data-block-answer]":"[data-block-new]");return true;
+}
+function blocksTryCell(i){return blocksTryAt(Math.floor(i/BLOCKS_SIZE),i%BLOCKS_SIZE)}
 function blocksClick(d){
  const g=blocksGame;
  if(Object.hasOwn(d,"blockNew")){
@@ -184,14 +188,86 @@ function blocksClick(d){
   blocksGame=blocksNewGame();blocksGame.question=blocksQuestion(blocksGame,blocksWordPool());blocksFocusCell=0;blocksSave();blocksRefresh("[data-block-answer]");return true
  }
  if(Object.hasOwn(d,"blockAnswer")&&g){const index=Number(d.blockAnswer),wasCorrect=blocksAnswer(g,index);blocksSave();blocksRefresh(wasCorrect?(g.phase==="place"?"[data-block-piece]":"[data-block-new]"):'[data-block-answer]:not([disabled])');return true}
- if(Object.hasOwn(d,"blockPiece")){blocksSelect(Number(d.blockPiece));return true}
+ if(Object.hasOwn(d,"blockPiece")){blocksSelect(Number(d.blockPiece),false);return true}
  if(Object.hasOwn(d,"blockCell")){blocksTryCell(Number(d.blockCell));return true}
  return false;
 }
-document.addEventListener("pointerover",e=>{if(e.pointerType==="touch")return;const b=e.target.closest?.("[data-block-cell]");if(b)blocksPreview(Number(b.dataset.blockCell))});
-document.addEventListener("pointerout",e=>{if(e.target.closest?.(".blocks-board")&&!e.relatedTarget?.closest?.(".blocks-board"))blocksPreview(null)});
-document.addEventListener("dragstart",e=>{const b=e.target.closest?.("[data-block-piece]");if(!b||!blocksSelect(Number(b.dataset.blockPiece),false))return;e.dataTransfer.setData("text/plain","deutsch-wien-piece");e.dataTransfer.effectAllowed="move"});
-document.addEventListener("dragover",e=>{const b=e.target.closest?.("[data-block-cell]");if(!b||view!=="blocks"||blocksGame?.phase!=="place")return;e.preventDefault();e.dataTransfer.dropEffect="move";blocksPreview(Number(b.dataset.blockCell))});
-document.addEventListener("drop",e=>{const b=e.target.closest?.("[data-block-cell]");if(!b||view!=="blocks"||blocksGame?.phase!=="place")return;e.preventDefault();if(e.dataTransfer.getData("text/plain")==="deutsch-wien-piece")blocksTryCell(Number(b.dataset.blockCell));blocksPreview(null)});
-document.addEventListener("dragend",()=>blocksPreview(null));
-document.addEventListener("keydown",e=>{const b=e.target.closest?.("[data-block-cell]");if(!b||view!=="blocks")return;const i=Number(b.dataset.blockCell),r=Math.floor(i/BLOCKS_SIZE),c=i%BLOCKS_SIZE,offset={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!offset)return;e.preventDefault();const next=Math.max(0,Math.min(BLOCKS_SIZE-1,r+offset[0]))*BLOCKS_SIZE+Math.max(0,Math.min(BLOCKS_SIZE-1,c+offset[1]));b.tabIndex=-1;const cell=document.querySelector('[data-block-cell="'+next+'"]');if(cell){cell.tabIndex=0;blocksFocusCell=next;cell.focus();blocksPreview(next)}});
+// Pointer-based drag; the grabbed occupied tile is retained when the preview
+// expands to the actual board tile size. No native HTML drag image/card.
+let blocksDrag=null,blocksSuppressClick=0;
+function blocksBoardGeometry(){
+ const first=document.querySelector('[data-block-cell="0"]'),right=document.querySelector('[data-block-cell="1"]'),bottom=document.querySelector('[data-block-cell="'+BLOCKS_SIZE+'"]');
+ if(!first||!right||!bottom)return null;
+ const a=first.getBoundingClientRect(),b=right.getBoundingClientRect(),d=bottom.getBoundingClientRect();
+ const stepX=b.left-a.left,stepY=d.top-a.top;
+ if(a.width<=0||a.height<=0||stepX<=0||stepY<=0)return null;
+ return {x:a.left,y:a.top,w:a.width,h:a.height,stepX,stepY,right:a.left+(BLOCKS_SIZE-1)*stepX+a.width,bottom:a.top+(BLOCKS_SIZE-1)*stepY+a.height};
+}
+function blocksDragPosition(geo,grab,x,y){
+ const left=x-grab.col*geo.stepX-grab.fx*geo.w,top=y-grab.row*geo.stepY-grab.fy*geo.h;
+ const col=Math.round((left-geo.x)/geo.stepX),row=Math.round((top-geo.y)/geo.stepY);
+ const inside=x>=geo.x&&x<=geo.right&&y>=geo.y&&y<=geo.bottom;
+ return {left,top,row,col,inside,snapX:geo.x+col*geo.stepX,snapY:geo.y+row*geo.stepY};
+}
+function blocksMakeGhost(d,geo){
+ const el=document.createElement("div");el.className="blocks-drag-ghost";el.setAttribute("aria-hidden","true");
+ for(const [row,col] of BLOCKS_SHAPES[d.shape]){
+  const tile=document.createElement("i");tile.className="blocks-drag-tile blocks-color-"+(d.index+1);
+  Object.assign(tile.style,{left:col*geo.stepX+"px",top:row*geo.stepY+"px",width:geo.w+"px",height:geo.h+"px"});el.appendChild(tile)
+ }
+ document.body.appendChild(el);d.ghost=el;d.source.classList.add("dragging")
+}
+function blocksMoveGhost(d,x,y){
+ const geo=blocksBoardGeometry();if(!geo)return null;
+ if(!d.ghost)blocksMakeGhost(d,geo);
+ const pos=blocksDragPosition(geo,d.grab,x,y);
+ // Snap in the grid, retaining the same anchor for preview and final placement.
+ const valid=pos.inside&&blocksCanPlace(blocksGame.board,d.shape,pos.row,pos.col);
+ d.ghost.style.left=(pos.inside?pos.snapX:pos.left)+"px";d.ghost.style.top=(pos.inside?pos.snapY:pos.top)+"px";
+ d.ghost.classList.toggle("invalid",pos.inside&&!valid);
+ if(pos.inside)blocksPreviewAt(pos.row,pos.col);else blocksPreviewAt(null,null);
+ return {...pos,valid};
+}
+function blocksStopDrag(){
+ const d=blocksDrag;if(!d)return;
+ blocksDrag=null;d.ghost?.remove();d.source.classList.remove("dragging");
+ try{if(d.capture.hasPointerCapture(d.id))d.capture.releasePointerCapture(d.id)}catch{}
+ blocksPreviewAt(null,null)
+}
+document.addEventListener("pointerdown",e=>{
+ blocksSuppressClick=0;
+ if(view!=="blocks"||blocksDrag||e.isPrimary===false||(e.pointerType==="mouse"&&e.button!==0))return;
+ const tile=e.target.closest?.(".blocks-mini-cell"),source=tile?.closest("[data-block-piece]");
+ if(!tile||!source||blocksGame?.phase!=="place")return;
+ const index=Number(source.dataset.blockPiece),shape=blocksGame.pieces[index];
+ if(shape===null||!blocksSelect(index,false))return;
+ const rect=tile.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ const grab={row:Number(tile.dataset.pieceRow),col:Number(tile.dataset.pieceCol),fx:Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),fy:Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))};
+ blocksDrag={id:e.pointerId,index,shape,source,capture:tile,grab,startX:e.clientX,startY:e.clientY,ghost:null,moved:false};
+ try{tile.setPointerCapture(e.pointerId)}catch{}
+ e.preventDefault();
+},{passive:false});
+document.addEventListener("pointermove",e=>{
+ const d=blocksDrag;if(!d||e.pointerId!==d.id)return;
+ if(view!=="blocks"||!d.source.isConnected||blocksGame?.phase!=="place"||blocksGame.pieces[d.index]!==d.shape){blocksStopDrag();return}
+ if(!d.moved&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<5)return;
+ d.moved=true;e.preventDefault();blocksMoveGhost(d,e.clientX,e.clientY)
+},{passive:false});
+document.addEventListener("pointerup",e=>{
+ const d=blocksDrag;if(!d||e.pointerId!==d.id)return;
+ if(!d.moved&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)>=5)d.moved=true;
+ const pos=d.moved&&view==="blocks"&&d.source.isConnected&&blocksGame?.phase==="place"&&blocksGame.pieces[d.index]===d.shape?blocksMoveGhost(d,e.clientX,e.clientY):null;
+ if(d.moved){blocksSuppressClick=Date.now()+350;e.preventDefault()}
+ blocksStopDrag();
+ if(pos?.valid){blocksTryAt(pos.row,pos.col)}
+ else if(d.moved&&pos?.inside){const el=document.querySelector("#blocks-status");if(el)el.textContent="Здесь фигура не помещается."}
+},{passive:false});
+document.addEventListener("pointercancel",e=>{if(blocksDrag?.id===e.pointerId)blocksStopDrag()});
+document.addEventListener("lostpointercapture",e=>{if(blocksDrag?.id===e.pointerId)blocksStopDrag()});
+document.addEventListener("click",e=>{if(blocksSuppressClick>Date.now()&&e.detail!==0&&e.target.closest?.(".blocks-panel")){blocksSuppressClick=0;e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener("pointerover",e=>{if(blocksDrag||e.pointerType==="touch")return;const b=e.target.closest?.("[data-block-cell]");if(b)blocksPreview(Number(b.dataset.blockCell))});
+document.addEventListener("pointerout",e=>{if(!blocksDrag&&e.target.closest?.(".blocks-board")&&!e.relatedTarget?.closest?.(".blocks-board"))blocksPreview(null)});
+document.addEventListener("dragstart",e=>{if(e.target.closest?.(".blocks-piece"))e.preventDefault()});
+window.addEventListener("resize",()=>blocksStopDrag());
+document.addEventListener("visibilitychange",()=>{if(document.hidden)blocksStopDrag()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&blocksDrag){blocksStopDrag();return}const b=e.target.closest?.("[data-block-cell]");if(!b||view!=="blocks")return;const i=Number(b.dataset.blockCell),r=Math.floor(i/BLOCKS_SIZE),c=i%BLOCKS_SIZE,offset={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!offset)return;e.preventDefault();const next=Math.max(0,Math.min(BLOCKS_SIZE-1,r+offset[0]))*BLOCKS_SIZE+Math.max(0,Math.min(BLOCKS_SIZE-1,c+offset[1]));b.tabIndex=-1;const cell=document.querySelector('[data-block-cell="'+next+'"]');if(cell){cell.tabIndex=0;blocksFocusCell=next;cell.focus();blocksPreview(next)}});
