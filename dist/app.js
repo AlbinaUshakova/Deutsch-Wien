@@ -74,13 +74,20 @@ const STARTER_ROWS={
 };
 const STARTER_TRANSLATIONS={};
 for(const g of [1,3])for(const [j,sets] of Object.entries(VOCAB[g]))sets.forEach((words,a)=>words.forEach((word,b)=>{if(Object.hasOwn(STARTER_ROWS,word))STARTER_TRANSLATIONS[g+"-"+j+"-"+a+"-"+b]=STARTER_ROWS[word]}));
-function translationFor(key){return Object.hasOwn(state.translations,key)?state.translations[key]:STARTER_TRANSLATIONS[key]?.[0]||""}
+function defaultTranslation(key){return STARTER_TRANSLATIONS[key]?.[0]||DEFAULT_TRANSLATIONS[key]||""}
+function translationFor(key){return Object.hasOwn(state.translations,key)?state.translations[key]:defaultTranslation(key)}
 function starterHint(key){
  const row=STARTER_TRANSLATIONS[key],value=translationFor(key);if(!row||!value.trim())return "";
  const same=value.trim()===row[0];const [de,ipa,lookup,,note]=row;
  return '<span class="starter-reading">'+(same?'':'<span class="starter-suggestion">Вариант: '+escapeAttr(de)+'</span>')+'<span lang="de" class="starter-ipa">['+escapeAttr(ipa)+']</span> <a href="'+LEO_URL+encodeURIComponent(lookup)+'" target="_blank" rel="noopener noreferrer" aria-label="Произношение и статья LEO: '+escapeAttr(lookup)+'">LEO ↗</a>'+(note?'<span class="starter-suggestion">'+escapeAttr(note)+'</span>':'')+'</span>';
 }
-function wordGender(key){const value=translationFor(key),row=STARTER_TRANSLATIONS[key];if(row&&(!Object.hasOwn(state.translations,key)||value===row[0]))return row[3]||"-";return genderFromTranslation(value,key)||state.genders[key]||GENDER_HINTS[key]||"-"}
+function wordGender(key){
+ const value=translationFor(key),row=STARTER_TRANSLATIONS[key],part=key.split("-")[2],fallback=defaultTranslation(key);
+ if(row&&(!Object.hasOwn(state.translations,key)||value===row[0]))return row[3]||"-";
+ if(part!=="0")return "-";
+ if(!Object.hasOwn(state.translations,key)||value===fallback)return genderFromTranslation(fallback,key)||"-";
+ return genderFromTranslation(value,key)||state.genders[key]||genderFromTranslation(fallback,key)||"-";
+}
 const ARTICLES={m:"der",f:"die",n:"das"};
 function articleText(key){if(key.split("-")[2]==="2"||/^(der|die|das)(?:\s|$)/i.test(translationFor(key).trim()))return "";return ARTICLES[wordGender(key)]||""}
 function escapeAttr(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c])}
@@ -89,7 +96,7 @@ function normalize(v){
  let topics={};for(const [k,s] of Object.entries(v.topics))if(validKeys.has(k)&&[0,1,2].includes(s))topics[k]=s;
  let ids=new Set();let logs=v.logs.map(l=>{if(!l||typeof l.id!=="string"||!/^[-a-zA-Z0-9_]+$/.test(l.id)||ids.has(l.id)||!validDate(l.date)||!["A1","A2"].includes(l.level)||!Number.isInteger(l.minutes)||l.minutes<1||l.minutes>1440)throw Error("Некорректная запись занятия");ids.add(l.id);return {id:l.id,date:l.date,level:l.level,minutes:l.minutes}});
  const vocab={};for(const [k,checked] of Object.entries(v.vocab||{})){const [g,j,a,b]=k.split("-").map(Number);if(checked===true&&VOCAB[g]?.[j]?.[a]?.[b])vocab[k]=true;}const translations={},genders={};
- for(const [k,value] of Object.entries(v.translations||{}))if(validWordKey(k)&&typeof value==="string"&&(value.trim()||Object.hasOwn(STARTER_TRANSLATIONS,k)))translations[k]=value.slice(0,500);
+ for(const [k,value] of Object.entries(v.translations||{}))if(validWordKey(k)&&typeof value==="string"&&(value.trim()||Object.hasOwn(DEFAULT_TRANSLATIONS,k)))translations[k]=value.slice(0,500);
  for(const [k,value] of Object.entries(v.genders||{}))if(validWordKey(k)&&["m","f","n","-"].includes(value))genders[k]=value;
  const sources={};for(const [k,value] of Object.entries(v.sources||{}))if(validSourceKey(k)&&typeof value==="string"&&value.trim())sources[k]=value.slice(0,2048);
  const extraWords={},skills={},checkpoints={},examScores={};
@@ -322,7 +329,7 @@ document.addEventListener("change",e=>{
 
 
  const ex=e.target.dataset.extraDone;if(ex){const id=e.target.dataset.extraTopic,x=extrasFind(id,ex);if(x){x.done=e.target.checked;save();updateWordProgress(id)}return}const key=e.target.dataset.word;if(!key)return;if(e.target.checked)state.vocab[key]=true;else delete state.vocab[key];save();const [g,j]=key.split("-").map(Number),c=vocabCount(g,j);$("#vocab-progress").textContent=c.done+" / "+c.total+" изучено";if(view==="topics")refreshTopics()});
-document.addEventListener("input",e=>{const ex=e.target.dataset.extraDe;if(ex){const x=extrasFind(e.target.dataset.extraTopic,ex);if(x){x.de=e.target.value.slice(0,500);e.target.closest(".custom-entry").dataset.gender=extraGender(x.de);save()}return}if(e.target.id==="book-note"){currentLesson().note=e.target.value.slice(0,4000);save();return}const source=e.target.dataset.source;if(source&&validSourceKey(source)){const value=e.target.value.slice(0,2048);if(value.trim())state.sources[source]=value;else delete state.sources[source];const link=document.querySelector('[data-source-link="'+source+'"]'),url=sourceUrl(value);if(link){link.hidden=!url;if(url)link.href=url;else link.removeAttribute("href")}save();return}const key=e.target.dataset.translation;if(key&&validWordKey(key)){const value=e.target.value.slice(0,500);if(value.trim()||Object.hasOwn(STARTER_TRANSLATIONS,key))state.translations[key]=value;else delete state.translations[key];refreshWordColor(key);save();return}if(e.target.id==="search"){query=e.target.value;$("#topic-list").innerHTML=topicBody()}});
+document.addEventListener("input",e=>{const ex=e.target.dataset.extraDe;if(ex){const x=extrasFind(e.target.dataset.extraTopic,ex);if(x){x.de=e.target.value.slice(0,500);e.target.closest(".custom-entry").dataset.gender=extraGender(x.de);save()}return}if(e.target.id==="book-note"){currentLesson().note=e.target.value.slice(0,4000);save();return}const source=e.target.dataset.source;if(source&&validSourceKey(source)){const value=e.target.value.slice(0,2048);if(value.trim())state.sources[source]=value;else delete state.sources[source];const link=document.querySelector('[data-source-link="'+source+'"]'),url=sourceUrl(value);if(link){link.hidden=!url;if(url)link.href=url;else link.removeAttribute("href")}save();return}const key=e.target.dataset.translation;if(key&&validWordKey(key)){const value=e.target.value.slice(0,500);if(value.trim()||Object.hasOwn(DEFAULT_TRANSLATIONS,key))state.translations[key]=value;else delete state.translations[key];refreshWordColor(key);save();return}if(e.target.id==="search"){query=e.target.value;$("#topic-list").innerHTML=topicBody()}});
 modal.addEventListener("close",()=>{if(view==="book")render()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!modal.open)render()});
 window.addEventListener("storage",e=>{if(e.key===KEY){try{state=e.newValue?normalize(JSON.parse(e.newValue)):blank();storageBlocked=false;storageOK=true;render()}catch{}}});
