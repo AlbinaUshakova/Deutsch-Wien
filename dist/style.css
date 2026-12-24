@@ -402,7 +402,6 @@ dialog{max-height:85dvh;overflow:auto}
 .blocks-color-2{background:#b89970!important;border-color:#a48661!important}
 .blocks-color-3{background:#8b9caa!important;border-color:#778b9a!important}
 .blocks-cell.preview{outline:2px solid #517b5d;outline-offset:-2px;background:#c5d9c5!important}
-.blocks-cell.invalid-preview{outline:2px solid #bd7772;outline-offset:-2px}
 .blocks-cell:focus-visible{outline:2px solid var(--red);outline-offset:-1px}
 .blocks-tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
 .blocks-piece{display:grid;place-items:center;min-width:0;height:87px;padding:8px 3px;border:1px solid var(--line);border-radius:11px;background:var(--paper);cursor:grab;touch-action:manipulation}
@@ -447,7 +446,6 @@ dialog{max-height:85dvh;overflow:auto}
 .blocks-piece.dragging .blocks-mini{opacity:.17}
 .blocks-drag-ghost{position:fixed;z-index:1000;pointer-events:none;left:0;top:0;width:0;height:0;filter:drop-shadow(0 3px 3px #25372e45);opacity:.93}
 .blocks-drag-tile{display:block;position:absolute;box-sizing:border-box;border:1px solid;border-radius:4px;pointer-events:none}
-.blocks-drag-ghost.invalid{opacity:.62;filter:none}
 @media(max-width:899px){.blocks-layout{gap:10px}.blocks-placement .blocks-tray{min-height:83px}.blocks-piece-slot,.blocks-piece-slot.blocks-placeholder{min-height:75px}.blocks-mini{width:min(100%,calc(var(--piece-width)*25px + (var(--piece-width) - 1)*2px))}.blocks-placement h3{margin:7px 0 10px;font-size:24px}}
 @media(min-width:900px){.blocks-layout{grid-template-areas:"board quiz" "board under";grid-template-rows:auto 1fr;row-gap:12px}.blocks-play{display:contents}.blocks-placement .blocks-tray{min-height:110px}.blocks-piece-slot,.blocks-piece-slot.blocks-placeholder{min-height:104px}.blocks-under{grid-area:under}}
 .blocks-meta{display:flex;align-items:center;flex-wrap:wrap;gap:2px 9px}
@@ -462,3 +460,8 @@ dialog{max-height:85dvh;overflow:auto}
 .blocks-piece.keyboard-dragging .blocks-mini-cell{outline:2px solid var(--red);outline-offset:1px}
 
 .blocks-word{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:10px 0 14px;min-width:0}.blocks-word h3{margin:0}.blocks-ipa{font-size:15px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}.blocks-ipa-link{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+
+/* Generous transparent hit area and a visibly floating, unsnapped held piece. */
+.blocks-piece{pointer-events:auto;cursor:grab;min-height:72px;touch-action:none}.blocks-piece:active{cursor:grabbing}.blocks-piece-slot{touch-action:none}.blocks-drag-ghost.floating{transform:scale(.78);transform-origin:0 0;opacity:.85;filter:drop-shadow(0 5px 5px #25372e45)}
+
+.blocks-russian-reading{font-size:15px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}

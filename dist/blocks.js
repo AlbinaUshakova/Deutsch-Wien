@@ -138,13 +138,38 @@ function blocksTray(g){
  return '<div class="blocks-piece-slot"><button type="button" class="blocks-piece'+(!fits?' unavailable':'')+'" data-block-piece="'+i+'" '+(available?'':'disabled')+' aria-label="Фигура '+(i+1)+(fits?', для клавиатуры: Enter — взять, стрелки — переместить, Enter — поставить':', нет свободного места')+'">'+blocksMini(shape,i+1)+'</button></div>'
  }).join("")+'</div>';
 }
+// Approximate Russian reading of the curated textbook practice vocabulary.
+const BLOCKS_RU_READINGS={"Guten Tag!":"гу́тэн так","Guten Morgen!":"гу́тэн мо́ргэн","Guten Abend!":"гу́тэн а́бэнт","Hallo!":"халло́","Auf Wiedersehen!":"ауф ви́дэрзеэн","Gute Nacht!":"гу́тэ нахт","Bitte!":"би́тэ","Danke!":"да́нкэ","der Freund":"дэр фройнт","der Student":"дэр штудэ́нт","der Lehrer":"дэр ле́ра","der Schüler":"дэр шю́ла","das Kind":"дас кинт","Wie geht's?":"ви гейтс","Woher kommen Sie?":"вохэ́р ко́мэн зи","der Arzt":"дэр артст","der Fahrer":"дэр фа́ра","der Ingenieur":"дэр инжэньё́р","der Koch":"дэр кох","der Brief":"дэр бриф","der Computer":"дэр компью́та","der Koffer":"дэр ко́фа","der Schlüssel":"дэр шлю́сэль","der Schrank":"дэр шранк","der Stuhl":"дэр штуль","der Tisch":"дэр тиш","das Auto":"дас а́уто","das Bett":"дас бэт","das Buch":"дас бух","das Fenster":"дас фэ́нста","das Haus":"дас хаус","das Sofa":"дас зо́фа","das Zimmer":"дас ци́ма","die Karte":"ди ка́ртэ","die Lampe":"ди ла́мпэ","eine Wohnung mieten":"а́йнэ во́нунг ми́тэн","der Apfel":"дэр а́пфэль","der Fisch":"дэр фиш","der Kaffee":"дэр кафэ́","der Käse":"дэр кэ́зэ","der Salat":"дэр зала́т","der Tee":"дэр тэ","der Zucker":"дэр цу́ка","das Brot":"дас брот","das Ei":"дас ай","das Fleisch":"дас флайш","die Banane":"ди бана́нэ","die Butter":"ди бу́та","die Gurke":"ди гу́ркэ","die Kartoffel":"ди карто́фэль","die Milch":"ди мильхь","das Geld":"дас гэльт","das Hemd":"дас хэмт","das Kleid":"дас клайт","das T-Shirt":"дас ти́-шёрт","die Hose":"ди хо́зэ","die Jacke":"ди я́кэ","der Bart":"дэр барт","der Kopf":"дэр копф","der Mund":"дэр мунт","der Schnurrbart":"дэр шну́рбарт","das Auge":"дас а́угэ","das Gesicht":"дас гэзи́хьт","das Ohr":"дас ор","die Nase":"ди на́зэ","der Bruder":"дэр бру́да","der Großvater":"дэр гро́сфата","der Onkel":"дэр о́нкэль","der Sohn":"дэр зон","die Familie":"ди фами́лиэ","die Großmutter":"ди гро́смута","die Schwester":"ди швэ́ста","die Tante":"ди та́нтэ","die Tochter":"ди то́хта","der Fehler":"дэр фэ́ла","die Antwort":"ди а́нтворт","die Aufgabe":"ди а́уфгабэ","die Frage":"ди фра́гэ","die Fremdsprache":"ди фрэ́мтшпрахэ","die Grammatik":"ди грама́тик","die Note":"ди но́тэ","die Pause":"ди па́узэ","die Prüfung":"ди прю́фунг","die Regel":"ди ре́гэль","die Sprache":"ди шпра́хэ","die Übung":"ди ю́бунг","das Beispiel":"дас ба́йшпиль","das Heft":"дас хэфт","das Thema":"дас тэ́ма","das Wörterbuch":"дас вё́рта́бух","der Hunger":"дэр ху́нга","der Kellner":"дэр кэ́льна","die Rechnung":"ди рэ́хьнунг","die Speisekarte":"ди шпа́йзэкарте","das Getränk":"дас гэтрэ́нк","Stimmt so.":"штимт зо","der Bahnhof":"дэр ба́нхоф","der Flughafen":"дэр флу́кхафэн","der Markt":"дэр маркт","der Park":"дэр парк","der Platz":"дэр плац","die Apotheke":"ди апотэ́кэ","die Bank":"ди банк","die Haltestelle":"ди ха́льтэштэлэ","die Post":"ди пост","die Stadt":"ди штат","die Straße":"ди штра́сэ","das Café":"дас кафэ́","das Hotel":"дас хотэ́ль","das Kino":"дас ки́но","das Krankenhaus":"дас кра́нкэнхаус","das Museum":"дас музе́ум","das Theater":"дас тэа́та","der Bus":"дэр бус","der Zug":"дэр цук","die Straßenbahn":"ди штра́сэнбан","die U-Bahn":"ди у́-бан","das Fahrrad":"дас фа́рат","das Taxi":"дас та́кси","die Brücke":"ди брю́кэ","die Ecke":"ди э́кэ","die Kreuzung":"ди кро́йцунг","die Linie":"ди ли́ниэ","die Richtung":"ди ри́хьтунг","das Ticket":"дас ти́кэт","Bis bald!":"бис бальт","der Montag":"дэр мо́нтак","der Dienstag":"дэр ди́нстак","der Mittwoch":"дэр ми́твох","der Donnerstag":"дэр до́нэрстак","der Freitag":"дэр фра́йтак","der Samstag":"дэр за́мстак","der Sonntag":"дэр зо́нтак","die Zähne putzen":"ди цэ́нэ пу́цэн","zu Fuß gehen":"цу фус ге́эн","die Freizeit":"ди фра́йцайт","das Treffen":"дас трэ́фэн","Bis morgen!":"бис мо́ргэн","Alles Gute!":"а́лэс гу́тэ","Sehr geehrte Damen und Herren,":"зэр гээ́ртэ да́мэн унт хэ́рэн","die Geduld":"ди гэду́льт","der Arm":"дэр арм","der Bauch":"дэр баух","der Finger":"дэр фи́нга","der Fuß":"дэр фус","der Hals":"дэр хальс","der Rücken":"дэр рю́кэн","der Zahn":"дэр цан","die Hand":"ди хант","das Bein":"дас байн","der Husten":"дэр ху́стэн","der Schnupfen":"дэр шну́пфэн","das Fieber":"дас фи́ба","der Himmel":"дэр хи́мэль","der Morgen":"дэр мо́ргэн","der Nebel":"дэр не́бэль","der Regen":"дэр ре́гэн","der Schnee":"дэр шне","die Hitze":"ди хи́цэ","die Kälte":"ди кэ́льтэ","die Sonne":"ди зо́нэ","das Gewitter":"дас гэви́та","es regnet":"эс рэ́гнэт","das Glück":"дас глюк","der Geburtstag":"дэр гэбу́ртстак","den Tisch decken":"дэн тиш дэ́кэн","der Erfolg":"дэр эрфо́льк","das Gepäck":"дас гэпэ́к","der Verkäufer":"дэр фэрко́йфа","der Strom":"дэр штром"};
+const BLOCKS_IPA_FIXES={"Hallo!":"haˈloː","Danke!":"ˈdaŋkə","der Freund":"deːɐ̯ fʁɔʏ̯nt","das Café":"das kaˈfeː","der Kaffee":"deːɐ̯ kaˈfeː","der Salat":"deːɐ̯ zaˈlaːt","die Apotheke":"diː apoˈteːkə","die Fremdsprache":"diː ˈfʁɛmtˌʃpʁaːxə","die Haltestelle":"diː ˈhaltəˌʃtɛlə","die Aufgabe":"diː ˈaʊ̯fˌɡaːbə","die Pause":"diː ˈpaʊ̯zə","das Kleid":"das klaɪ̯t","die Kreuzung":"diː ˈkʁɔʏ̯tsʊŋ","die Speisekarte":"diː ˈʃpaɪ̯zəˌkaʁtə","der Freitag":"deːɐ̯ ˈfʁaɪ̯taːk","die Freizeit":"diː ˈfʁaɪ̯ˌtsaɪ̯t","der Verkäufer":"deːɐ̯ fɛɐ̯ˈkɔʏ̯fɐ","der Schnee":"deːɐ̯ ʃneː","der Flughafen":"deːɐ̯ ˈfluːkˌhaːfən","der Finger":"deːɐ̯ ˈfɪŋɐ","der Fahrer":"deːɐ̯ ˈfaːʁɐ","der Koffer":"deːɐ̯ ˈkɔfɐ","der Erfolg":"deːɐ̯ ɛɐ̯ˈfɔlk","das Ohr":"das oːɐ̯"};
+
+// For additional words with a known IPA entry, transliterate its sounds.
+// Russian cannot represent all German distinctions; never fabricate a reading
+// when an IPA token is unrecognized or the source contains a placeholder.
+const BLOCKS_RU_SOUNDS={"aɪ":"ай","aʊ":"ау","ɔʏ":"ой","ɔɪ":"ой","ae":"ай","ao":"ау","əɪ":"ай","ɛɪ":"ай","ɔø":"ой","ɐ̯":"р","t͡s":"ц","t͡ʃ":"ч","d͡ʒ":"дж","ts":"ц","pf":"пф","p͡f":"пф","i̯":"й","ʊ̯":"у","n̩":"эн","l̩":"эль","m̩":"эм","ɱ̩":"эм","a":"а","ɑ":"а","e":"э","ɛ":"э","ə":"э","i":"и","ɪ":"и","o":"о","ɔ":"о","u":"у","ʊ":"у","y":"ю","ʏ":"ю","ø":"ё","œ":"ё","ɐ":"а","b":"б","d":"д","f":"ф","ɡ":"г","g":"г","h":"х","j":"й","k":"к","l":"л","m":"м","n":"н","ŋ":"нг","ɱ":"м","p":"п","r":"р","ɾ":"р","ʀ":"р","ʁ":"р","s":"с","ʃ":"ш","t":"т","v":"в","w":"у","x":"х","χ":"х","ç":"хь","z":"з","ʒ":"ж","ʔ":"","ː":"","ˌ":"","ʰ":"","̯":"","͡":""," ":" "};
+const BLOCKS_RU_SOUND_KEYS=Object.keys(BLOCKS_RU_SOUNDS).sort((a,b)=>b.length-a.length);
+function blocksRussianFromIPA(ipa){
+ if(!ipa||/[A-Z]/.test(ipa))return "";
+ let out="",stress=false;
+ for(let i=0;i<ipa.length;){
+  if(ipa[i]==="ˈ"){stress=true;i++;continue;}
+  const key=BLOCKS_RU_SOUND_KEYS.find(k=>ipa.startsWith(k,i));if(!key)return "";
+  let value=BLOCKS_RU_SOUNDS[key];
+  if(stress&&/[аеёиоуыэюя]/.test(value)){value=value.replace(/[аеёиоуыэюя]/,v=>v+"́");stress=false}
+  out+=value;i+=key.length;
+ }
+ return out.trim();
+}
 function blocksQuestionReading(q){
- const ipa=ipaFor(q.de);
- if(ipa)return '<span class="blocks-ipa" lang="de-fonipa" title="IPA · словарное произношение">['+escapeAttr(ipa)+']</span>';
- // Preserve a verified starter transcription if the word has an exceptional entry.
- for(const [key,row] of Object.entries(STARTER_TRANSLATIONS)){
-  const article=articleText(key),de=translationFor(key);
-  if(de===row[0]&&(article?article+" "+de:de)===q.de&&row[1])return '<span class="blocks-ipa" lang="de-fonipa">['+escapeAttr(row[1])+']</span>';
+ let ipa=BLOCKS_IPA_FIXES[q.de]||ipaFor(q.de);
+ if(!ipa){
+  for(const [key,row] of Object.entries(STARTER_TRANSLATIONS)){
+   const article=articleText(key),de=translationFor(key);
+   if(de===row[0]&&(article?article+" "+de:de)===q.de&&row[1]){ipa=row[1];break}
+  }
+ }
+ if(ipa&&!/[A-Z]/.test(ipa)){
+  const ru=BLOCKS_RU_READINGS[q.de]||blocksRussianFromIPA(ipa);
+  return '<span class="blocks-ipa" lang="de-fonipa" title="IPA · словарное произношение">['+escapeAttr(ipa)+']</span>'+(ru?'<span class="blocks-russian-reading" lang="ru" title="Приблизительное произношение русскими буквами">≈ '+escapeAttr(ru)+'</span>':"");
  }
  const query=dictionaryQuery(q.de);
  return query?'<a class="blocks-ipa blocks-ipa-link" href="'+LEO_URL+encodeURIComponent(query)+'" target="_blank" rel="noopener noreferrer">Произношение ↗</a>':"";
@@ -195,12 +220,12 @@ function blocksRefresh(focus){
  if(focus){const el=panel.querySelector(focus);el?.focus({preventScroll:true})}
 }
 function blocksPreviewAt(r,c,index){
- document.querySelectorAll(".blocks-cell.preview,.blocks-cell.invalid-preview").forEach(el=>el.classList.remove("preview","invalid-preview"));
+ document.querySelectorAll(".blocks-cell.preview").forEach(el=>el.classList.remove("preview"));
  const g=blocksGame;if(!g||g.phase!=="place"||!Number.isInteger(index)||g.pieces[index]==null||!Number.isInteger(r)||!Number.isInteger(c))return;
- const shape=g.pieces[index],ok=blocksCanPlace(g.board,shape,r,c);
+ const shape=g.pieces[index];if(!blocksCanPlace(g.board,shape,r,c))return;
  for(const [y,x] of BLOCKS_SHAPES[shape]){
   const row=r+y,col=c+x;if(row<0||col<0||row>=BLOCKS_SIZE||col>=BLOCKS_SIZE)continue;
-  document.querySelector('[data-block-cell="'+(row*BLOCKS_SIZE+col)+'"]')?.classList.add(ok?"preview":"invalid-preview");
+  document.querySelector('[data-block-cell="'+(row*BLOCKS_SIZE+col)+'"]')?.classList.add("preview");
  }
 }
 function blocksTryAt(index,row,col,keyboard=false){
@@ -246,16 +271,31 @@ function blocksMakeGhost(d,geo){
  }
  document.body.appendChild(el);d.ghost=el;d.source.classList.add("dragging")
 }
+// A local magnetic search, measured in cell widths rather than pixels. Never
+// jump across the board or place a piece when released outside it.
+function blocksNearestFit(board,shape,geo,pos,radius=1.4){
+ if(!pos.inside)return null;
+ const r=(pos.top-geo.y)/geo.stepY,c=(pos.left-geo.x)/geo.stepX;
+ let best=null,bestDistance=radius*radius+1e-9;
+ for(let row=Math.max(0,Math.ceil(r-radius));row<=Math.min(BLOCKS_SIZE-1,Math.floor(r+radius));row++){
+  for(let col=Math.max(0,Math.ceil(c-radius));col<=Math.min(BLOCKS_SIZE-1,Math.floor(c+radius));col++){
+   const distance=(row-r)**2+(col-c)**2;
+   if(distance>=bestDistance||!blocksCanPlace(board,shape,row,col))continue;
+   bestDistance=distance;best={row,col,snapX:geo.x+col*geo.stepX,snapY:geo.y+row*geo.stepY};
+  }
+ }
+ return best;
+}
 function blocksMoveGhost(d,x,y){
  const geo=blocksBoardGeometry();if(!geo)return null;
  if(!d.ghost)blocksMakeGhost(d,geo);
- const pos=blocksDragPosition(geo,d.grab,x,y);
- // Snap in the grid, retaining the same anchor for preview and final placement.
- const valid=pos.inside&&blocksCanPlace(blocksGame.board,d.shape,pos.row,pos.col);
- d.ghost.style.left=(pos.inside?pos.snapX:pos.left)+"px";d.ghost.style.top=(pos.inside?pos.snapY:pos.top)+"px";
- d.ghost.classList.toggle("invalid",pos.inside&&!valid);
- if(pos.inside)blocksPreviewAt(pos.row,pos.col,d.index);else blocksPreviewAt(null,null);
- return {...pos,valid};
+ const pos=blocksDragPosition(geo,d.grab,x,y),fit=blocksNearestFit(blocksGame.board,d.shape,geo,pos,d.pointerType==="touch"?1.6:1.4);
+ // A floating held piece never disappears while dragging. Only a legal
+ // candidate gets the full-size snapped ghost and the board preview.
+ d.ghost.classList.toggle("floating",!fit);
+ d.ghost.style.left=(fit?fit.snapX:pos.left)+"px";d.ghost.style.top=(fit?fit.snapY:pos.top)+"px";
+ if(fit)blocksPreviewAt(fit.row,fit.col,d.index);else blocksPreviewAt(null,null);
+ return {...pos,...fit,valid:!!fit};
 }
 function blocksStopDrag(){
  const d=blocksDrag;if(!d)return;
@@ -266,31 +306,42 @@ function blocksStopDrag(){
 document.addEventListener("pointerdown",e=>{
  blocksSuppressClick=0;
  if(view!=="blocks"||blocksDrag||e.isPrimary===false||(e.pointerType==="mouse"&&e.button!==0))return;
- const tile=e.target.closest?.(".blocks-mini-cell"),source=tile?.closest("[data-block-piece]");
- if(!tile||!source||blocksGame?.phase!=="place")return;
+ const source=e.target.closest?.("[data-block-piece]");
+ if(!source||blocksGame?.phase!=="place"||source.disabled)return;
+ // Allow the whole invisible piece hit area, including gaps between its
+ // occupied tiles. Anchor to the nearest occupied tile, not an empty cell.
+ let tile=e.target.closest?.(".blocks-mini-cell");
+ if(!tile){
+  let best=Infinity;
+  for(const candidate of source.querySelectorAll(".blocks-mini-cell")){
+   const r=candidate.getBoundingClientRect(),dx=Math.max(r.left-e.clientX,0,e.clientX-(r.left+r.width)),dy=Math.max(r.top-e.clientY,0,e.clientY-(r.top+r.height)),distance=dx*dx+dy*dy;
+   if(distance<best){best=distance;tile=candidate}
+  }
+ }
+ if(!tile)return;
  const index=Number(source.dataset.blockPiece),shape=blocksGame.pieces[index];
  if(shape==null)return;
  blocksStopKeyboard();
  const rect=tile.getBoundingClientRect();if(!rect.width||!rect.height)return;
  const grab={row:Number(tile.dataset.pieceRow),col:Number(tile.dataset.pieceCol),fx:Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),fy:Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))};
- blocksDrag={id:e.pointerId,index,shape,source,capture:tile,grab,startX:e.clientX,startY:e.clientY,ghost:null,moved:false};
- try{tile.setPointerCapture(e.pointerId)}catch{}
+ blocksDrag={id:e.pointerId,index,shape,source,capture:source,pointerType:e.pointerType,grab,startX:e.clientX,startY:e.clientY,ghost:null,moved:false};
+ try{source.setPointerCapture(e.pointerId)}catch{}
  e.preventDefault();
 },{passive:false});
 document.addEventListener("pointermove",e=>{
  const d=blocksDrag;if(!d||e.pointerId!==d.id)return;
  if(view!=="blocks"||!d.source.isConnected||blocksGame?.phase!=="place"||blocksGame.pieces[d.index]!==d.shape){blocksStopDrag();return}
- if(!d.moved&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<5)return;
+ if(!d.moved&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<3)return;
  d.moved=true;e.preventDefault();blocksMoveGhost(d,e.clientX,e.clientY)
 },{passive:false});
 document.addEventListener("pointerup",e=>{
  const d=blocksDrag;if(!d||e.pointerId!==d.id)return;
- if(!d.moved&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)>=5)d.moved=true;
+ if(!d.moved&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)>=3)d.moved=true;
  const pos=d.moved&&view==="blocks"&&d.source.isConnected&&blocksGame?.phase==="place"&&blocksGame.pieces[d.index]===d.shape?blocksMoveGhost(d,e.clientX,e.clientY):null;
  if(d.moved){blocksSuppressClick=Date.now()+350;e.preventDefault()}
  blocksStopDrag();
  if(pos?.valid){blocksTryAt(d.index,pos.row,pos.col)}
- else if(d.moved&&pos?.inside){const el=document.querySelector("#blocks-status");if(el)el.textContent="Здесь фигура не помещается."}
+
 },{passive:false});
 document.addEventListener("pointercancel",e=>{if(blocksDrag?.id===e.pointerId)blocksStopDrag()});
 document.addEventListener("lostpointercapture",e=>{if(blocksDrag?.id===e.pointerId)blocksStopDrag()});
@@ -334,6 +385,9 @@ document.addEventListener("keydown",e=>{
  if(!blocksKeyboard)return;
  const offset={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!offset)return;
  e.preventDefault();const d=blocksKeyboard,shapeCells=BLOCKS_SHAPES[d.shape],maxRow=BLOCKS_SIZE-1-Math.max(...shapeCells.map(x=>x[0])),maxCol=BLOCKS_SIZE-1-Math.max(...shapeCells.map(x=>x[1]));
- d.row=Math.max(0,Math.min(maxRow,d.row+offset[0]));d.col=Math.max(0,Math.min(maxCol,d.col+offset[1]));blocksKeyboardPreview();
+ // Move along the requested direction until another valid placement is found.
+ for(let row=d.row+offset[0],col=d.col+offset[1];row>=0&&row<=maxRow&&col>=0&&col<=maxCol;row+=offset[0],col+=offset[1]){
+  if(blocksCanPlace(blocksGame.board,d.shape,row,col)){d.row=row;d.col=col;blocksKeyboardPreview();break}
+ }
 });
 document.addEventListener("focusout",e=>{if(blocksKeyboard&&e.target===blocksKeyboard.source&&!e.relatedTarget?.closest?.("[data-block-piece]"))blocksStopKeyboard()});
