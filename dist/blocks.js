@@ -1,0 +1,197 @@
+"use strict";
+// Original word-and-grid game. The question pool follows completed textbook vocabulary tasks.
+const BLOCKS_SIZE=8, BLOCKS_POINTS=10, BLOCKS_STORE="deutsch-wien-blocks-v1";
+const BLOCKS_SHAPES=[
+ [[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],
+ [[0,0],[0,1],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,1]],[[0,0],[0,1],[1,0]],[[0,1],[1,0],[1,1]],
+ [[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[1,1],[2,1]],[[0,2],[1,0],[1,1],[1,2]],
+ [[0,0],[0,1],[0,2],[1,1]],[[0,1],[1,0],[1,1],[2,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[1,0],[1,1],[2,1]],
+ [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,0],[2,0]],[[0,0],[0,1],[0,2],[1,2],[2,2]],
+ [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]]
+];
+function blocksShuffle(a,random=Math.random){const out=[...a];for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
+function blocksWordPool(){
+ const byGerman=new Map();
+ function add(de,ru,kind){
+  de=String(de||"").trim();ru=String(ru||"").trim();if(!de||!ru||!/[a-zäöüß]/i.test(de))return;
+  const key=normalizedWord(de),meaning=normalizedWord(ru);if(!key||!meaning)return;
+  let item=byGerman.get(key);
+  if(!item){item={key,de,ru,kind,meanings:[]};byGerman.set(key,item)}
+  if(!item.meanings.includes(meaning))item.meanings.push(meaning);
+ }
+ for(const [key,refs] of Object.entries(BOOK_WORD_REFS)){
+  // Do not add a whole thematic list simply because the lesson started.
+  if(!mappedWord(key)||!refs.some(([n,i])=>taskDone(n,"words-"+i)))continue;
+  const article=articleText(key),de=translationFor(key);
+  add(article?article+" "+de:de,russianWord(key),key.split("-")[2]);
+ }
+ for(const [id,list] of Object.entries(state.extraWords)){
+  if(!/^lesson-(?:[0-9]|[12][0-9]|3[0-2])$/.test(id))continue;
+  for(const item of list)if(isExtraDone(id,item))add(item.de,item.ru,"0");
+ }
+ return [...byGerman.values()];
+}
+function blocksChoices(pool,word,random=Math.random){
+ const used=new Set(word.meanings),out=[];
+ const others=pool.filter(x=>x.key!==word.key);
+ const candidates=[...blocksShuffle(others.filter(x=>x.kind===word.kind),random),...blocksShuffle(others.filter(x=>x.kind!==word.kind),random)];
+ for(const x of candidates){const meaning=normalizedWord(x.ru);if(used.has(meaning))continue;used.add(meaning);out.push(x.ru);if(out.length===3)break}
+ if(out.length!==3)return null;
+ return blocksShuffle([word.ru,...out],random);
+}
+function blocksEligible(pool){return pool.filter(w=>{const options=new Set(pool.filter(x=>x.key!==w.key&&!w.meanings.includes(normalizedWord(x.ru))).map(x=>normalizedWord(x.ru)));return options.size>=3})}
+function blocksQuestion(g,pool,random=Math.random){
+ const eligible=blocksEligible(pool);if(!eligible.length)return null;
+ let choices=eligible.filter(w=>!g.used.includes(w.key));
+ if(!choices.length){const last=g.question?.key;g.used=[];choices=eligible.length>1?eligible.filter(w=>w.key!==last):eligible}
+ const word=choices[Math.floor(random()*choices.length)],options=blocksChoices(pool,word,random);
+ if(!options)return null;
+ g.used.push(word.key);
+ return {key:word.key,de:word.de,ru:word.ru,options,correct:options.indexOf(word.ru),wrong:[]};
+}
+function blocksNewGame(){return {board:Array(BLOCKS_SIZE*BLOCKS_SIZE).fill(0),score:0,phase:"quiz",pieces:[null,null,null],selected:null,question:null,used:[],answered:0,lines:0,gain:0}}
+function blocksCells(shape,r,c){
+ if(!BLOCKS_SHAPES[shape]||!Number.isInteger(r)||!Number.isInteger(c))return null;
+ const cells=BLOCKS_SHAPES[shape].map(([dy,dx])=>[r+dy,c+dx]);
+ if(cells.some(([y,x])=>y<0||x<0||y>=BLOCKS_SIZE||x>=BLOCKS_SIZE))return null;
+ return cells.map(([y,x])=>y*BLOCKS_SIZE+x);
+}
+function blocksCanPlace(board,shape,r,c){const cells=blocksCells(shape,r,c);return !!cells&&cells.every(i=>board[i]===0)}
+function blocksFits(board,shape){for(let r=0;r<BLOCKS_SIZE;r++)for(let c=0;c<BLOCKS_SIZE;c++)if(blocksCanPlace(board,shape,r,c))return true;return false}
+function blocksAnyFit(g){return g.pieces.some(shape=>shape!==null&&blocksFits(g.board,shape))}
+function blocksClear(board){
+ const rows=[],cols=[],removed=new Set();
+ for(let r=0;r<BLOCKS_SIZE;r++)if(Array.from({length:BLOCKS_SIZE},(_,c)=>board[r*BLOCKS_SIZE+c]).every(Boolean))rows.push(r);
+ for(let c=0;c<BLOCKS_SIZE;c++)if(Array.from({length:BLOCKS_SIZE},(_,r)=>board[r*BLOCKS_SIZE+c]).every(Boolean))cols.push(c);
+ for(const r of rows)for(let c=0;c<BLOCKS_SIZE;c++)removed.add(r*BLOCKS_SIZE+c);
+ for(const c of cols)for(let r=0;r<BLOCKS_SIZE;r++)removed.add(r*BLOCKS_SIZE+c);
+ for(const i of removed)board[i]=0;
+ return rows.length+cols.length;
+}
+function blocksDeal(random=Math.random){
+ const pick=()=>Math.floor(random()*BLOCKS_SHAPES.length);
+ return [pick(),pick(),pick()];
+}
+function blocksAnswer(g,index,random=Math.random){
+ if(g.phase!=="quiz"||!g.question||!Number.isInteger(index)||index<0||index>=4||g.question.wrong.includes(index))return false;
+ if(index!==g.question.correct){g.question.wrong.push(index);return false}
+ g.answered++;g.gain=0;g.pieces=blocksDeal(random);g.selected=0;g.phase=blocksAnyFit(g)?"place":"over";return true;
+}
+function blocksPlace(g,index,row,col,pool,random=Math.random){
+ if(g.phase!=="place"||!Number.isInteger(index)||index<0||index>2)return false;
+ const shape=g.pieces[index];if(shape===null||!blocksCanPlace(g.board,shape,row,col))return false;
+ for(const cell of blocksCells(shape,row,col))g.board[cell]=index+1;
+ g.pieces[index]=null;
+ const lines=blocksClear(g.board);g.gain=lines*BLOCKS_POINTS;g.score+=g.gain;g.lines+=lines;
+ if(g.pieces.every(x=>x===null)){
+  g.phase="quiz";g.selected=null;g.question=blocksQuestion(g,pool,random);
+ }else{
+  g.selected=g.pieces.findIndex(x=>x!==null&&blocksFits(g.board,x));if(g.selected<0){g.selected=null;g.phase="over"}
+ }
+ return true;
+}
+function blocksValidQuestion(q){return q&&typeof q.key==="string"&&typeof q.de==="string"&&typeof q.ru==="string"&&Array.isArray(q.options)&&q.options.length===4&&q.options.every(x=>typeof x==="string")&&Number.isInteger(q.correct)&&q.correct>=0&&q.correct<4&&q.options[q.correct]===q.ru&&Array.isArray(q.wrong)&&q.wrong.every(x=>Number.isInteger(x)&&x>=0&&x<4&&x!==q.correct)}
+function blocksValidGame(g){
+ return g&&Array.isArray(g.board)&&g.board.length===BLOCKS_SIZE*BLOCKS_SIZE&&g.board.every(x=>Number.isInteger(x)&&x>=0&&x<=3)&&
+ Number.isSafeInteger(g.score)&&g.score>=0&&Number.isSafeInteger(g.lines)&&g.lines>=0&&g.score===g.lines*BLOCKS_POINTS&&
+ Number.isSafeInteger(g.answered)&&g.answered>=0&&Number.isSafeInteger(g.gain)&&g.gain>=0&&
+ ["quiz","place","over"].includes(g.phase)&&Array.isArray(g.pieces)&&g.pieces.length===3&&g.pieces.every(x=>x===null||(Number.isInteger(x)&&x>=0&&x<BLOCKS_SHAPES.length))&&
+ (g.selected===null||(Number.isInteger(g.selected)&&g.selected>=0&&g.selected<3&&g.pieces[g.selected]!==null))&&
+ (g.question===null||blocksValidQuestion(g.question))&&Array.isArray(g.used)&&g.used.every(x=>typeof x==="string");
+}
+let blocksGame=null,blocksBest=0,blocksLoaded=false,blocksFocusCell=0;
+function blocksLoad(){
+ if(blocksLoaded)return;blocksLoaded=true;
+ try{const data=JSON.parse(localStorage.getItem(BLOCKS_STORE)||"null");if(data){if(Number.isSafeInteger(data.best)&&data.best>=0)blocksBest=data.best;if(blocksValidGame(data.game))blocksGame=data.game}}catch{}
+}
+function blocksSave(){
+ if(blocksGame)blocksBest=Math.max(blocksBest,blocksGame.score);
+ try{localStorage.setItem(BLOCKS_STORE,JSON.stringify({best:blocksBest,game:blocksGame}))}catch{}
+}
+function blocksEnsure(pool){
+ blocksLoad();
+ if(!blocksEligible(pool).length)return;
+ if(!blocksGame)blocksGame=blocksNewGame();
+ const g=blocksGame;
+ if(g.phase==="quiz"){
+  const word=pool.find(w=>w.key===g.question?.key);
+  const allMeanings=new Set(pool.map(w=>normalizedWord(w.ru)));
+  if(!word||word.de!==g.question.de||word.ru!==g.question.ru||!g.question.options.every(ru=>allMeanings.has(normalizedWord(ru)))||g.question.options.some((ru,i)=>i!==g.question.correct&&word.meanings.includes(normalizedWord(ru)))){
+   g.question=blocksQuestion(g,pool);blocksSave()
+  }
+ }
+ if(g.phase==="place"&&!blocksAnyFit(g)){g.phase="over";g.selected=null;blocksSave()}
+}
+function blocksMini(shape,color){
+ const cells=BLOCKS_SHAPES[shape],height=Math.max(...cells.map(x=>x[0]))+1,width=Math.max(...cells.map(x=>x[1]))+1,filled=new Set(cells.map(([r,c])=>r*width+c));
+ return '<span class="blocks-mini" aria-hidden="true" style="--piece-width:'+width+';--piece-height:'+height+'">'+Array.from({length:width*height},(_,i)=>'<i '+(filled.has(i)?'class="blocks-mini-cell blocks-color-'+color+'"':'')+'></i>').join("")+'</span>';
+}
+function blocksBoard(g){
+ return '<div class="blocks-board" aria-label="Игровое поле 8 на 8">'+g.board.map((v,i)=>'<button type="button" class="blocks-cell'+(v?' blocks-color-'+v:'')+'" data-block-cell="'+i+'" tabindex="'+(i===blocksFocusCell?0:-1)+'" '+(g.phase!=="place"?'disabled':'')+' aria-label="Строка '+(Math.floor(i/BLOCKS_SIZE)+1)+', столбец '+(i%BLOCKS_SIZE+1)+(v?', занято':', свободно')+'"></button>').join("")+'</div>';
+}
+function blocksTray(g){
+ return '<div class="blocks-tray" aria-label="Фигуры">'+g.pieces.map((shape,i)=>{
+ if(shape===null)return '<div class="blocks-piece blocks-placeholder" aria-hidden="true"></div>';
+ const available=g.phase==="place",fits=available&&blocksFits(g.board,shape),selected=g.selected===i;
+ return '<button type="button" class="blocks-piece'+(selected?' selected':'')+(!fits?' unavailable':'')+'" data-block-piece="'+i+'" '+(available?'draggable="true"':'disabled')+' aria-pressed="'+selected+'" aria-label="Фигура '+(i+1)+(fits?'':', нет свободного места')+'">'+blocksMini(shape,i+1)+'</button>'
+ }).join("")+'</div>';
+}
+function blocksQuiz(g,pool){
+ if(g.phase==="over")return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Игра окончена</span><h3>Нет места для фигур</h3><div class="blocks-result"><strong>'+g.score+'</strong><span>очков · '+g.answered+' слов</span></div><button type="button" class="primary full" data-block-new>Играть ещё</button></div></div>';
+ const q=g.question;if(!q)return '<div class="blocks-quiz"><p class="note">Нет доступных слов для следующего вопроса.</p></div>';
+ if(g.phase==="place")return '<div class="blocks-quiz"><div class="blocks-question"><span class="blocks-correct">✓ Верно</span><h3 lang="de">'+escapeAttr(q.de)+'</h3><p class="blocks-meaning">'+escapeAttr(q.ru)+'</p><p class="note">Размести все три фигуры, чтобы получить следующее слово.</p></div></div>';
+ return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Выбери перевод</span><h3 lang="de">'+escapeAttr(q.de)+'</h3><div class="blocks-answers">'+q.options.map((answer,i)=>'<button type="button" data-block-answer="'+i+'" '+(q.wrong.includes(i)?'class="wrong" disabled':'')+'>'+escapeAttr(answer)+'</button>').join("")+'</div><p class="blocks-feedback" role="status">'+(q.wrong.length?'Попробуй ещё раз.':'')+'</p></div></div>';
+}
+function blocks(){
+ const pool=blocksWordPool(),eligible=blocksEligible(pool);blocksEnsure(pool);
+ const g=blocksGame;
+ if(!eligible.length)return '<section class="blocks-empty"><div class="between"><h2>Блоки</h2><span class="minor">'+pool.length+' слов</span></div><p class="note">Отметь лексику в учебнике или выучи свои слова. Для игры нужны минимум 4 разных слова.</p><button class="primary" data-section="book">К учебнику</button></section>';
+ return '<section class="blocks-panel"><div class="blocks-header"><div><h2>Блоки</h2><p class="minor">'+eligible.length+' слов из учебника</p></div><div class="blocks-score"><div><span>Очки</span><strong>'+g.score+'</strong></div><div><span>Рекорд</span><strong>'+blocksBest+'</strong></div></div></div>'+
+ '<div class="blocks-layout">'+blocksQuiz(g,pool)+'<div class="blocks-play"><div class="blocks-board-wrap">'+blocksBoard(g)+'</div>'+blocksTray(g)+'<div class="blocks-under"><p class="minor" id="blocks-status" role="status">'+(g.gain?'+'+g.gain+' очков · ':'')+(g.phase==="quiz"?'Ответь, чтобы получить 3 фигуры.':g.phase==="over"?'Игра окончена.':'Выбери фигуру и клетку или перетащи её.')+'</p><button class="text-button blocks-reset" type="button" data-block-new aria-label="Начать новую игру">Заново</button></div></div></div></section>';
+}
+function blocksRefresh(focus){
+ if(view!=="blocks")return;
+ const panel=document.querySelector('.workspace-content[data-view="blocks"]');if(!panel){render();return}
+ panel.innerHTML=blocks();
+ if(focus){const el=panel.querySelector(focus);el?.focus({preventScroll:true})}
+}
+function blocksSelect(index,refresh=true){
+ const g=blocksGame;if(!g||g.phase!=="place"||g.pieces[index]==null)return false;
+ g.selected=index;blocksSave();
+ if(refresh)blocksRefresh('[data-block-piece="'+index+'"]');
+ else document.querySelectorAll("[data-block-piece]").forEach(el=>{const yes=Number(el.dataset.blockPiece)===index;el.classList.toggle("selected",yes);el.setAttribute("aria-pressed",String(yes))});
+ return true;
+}
+function blocksPreview(cell){
+ document.querySelectorAll(".blocks-cell.preview,.blocks-cell.invalid-preview").forEach(el=>el.classList.remove("preview","invalid-preview"));
+ const g=blocksGame;if(!g||g.phase!=="place"||g.selected===null||!Number.isInteger(cell))return;
+ const shape=g.pieces[g.selected],r=Math.floor(cell/BLOCKS_SIZE),c=cell%BLOCKS_SIZE,cells=blocksCells(shape,r,c);
+ if(!cells){document.querySelector('[data-block-cell="'+cell+'"]')?.classList.add("invalid-preview");return}
+ const ok=blocksCanPlace(g.board,shape,r,c);
+ cells.forEach(i=>document.querySelector('[data-block-cell="'+i+'"]')?.classList.add(ok?"preview":"invalid-preview"));
+}
+function blocksTryCell(i){
+ const g=blocksGame;if(!g||g.phase!=="place"||g.selected===null)return;
+ if(!blocksPlace(g,g.selected,Math.floor(i/BLOCKS_SIZE),i%BLOCKS_SIZE,blocksWordPool())){
+  const el=document.querySelector("#blocks-status");if(el)el.textContent="Здесь фигура не помещается.";blocksPreview(i);return
+ }
+ blocksFocusCell=i;blocksSave();blocksRefresh(g.phase==="place"?'[data-block-cell="'+i+'"]':g.phase==="quiz"?"[data-block-answer]":"[data-block-new]");
+}
+function blocksClick(d){
+ const g=blocksGame;
+ if(Object.hasOwn(d,"blockNew")){
+  if(g&&g.phase!=="over"&&(g.answered>0||g.score>0)&&!confirm("Начать новую игру? Текущий результат останется в рекорде."))return true;
+  blocksGame=blocksNewGame();blocksGame.question=blocksQuestion(blocksGame,blocksWordPool());blocksFocusCell=0;blocksSave();blocksRefresh("[data-block-answer]");return true
+ }
+ if(Object.hasOwn(d,"blockAnswer")&&g){const index=Number(d.blockAnswer),wasCorrect=blocksAnswer(g,index);blocksSave();blocksRefresh(wasCorrect?(g.phase==="place"?"[data-block-piece]":"[data-block-new]"):'[data-block-answer]:not([disabled])');return true}
+ if(Object.hasOwn(d,"blockPiece")){blocksSelect(Number(d.blockPiece));return true}
+ if(Object.hasOwn(d,"blockCell")){blocksTryCell(Number(d.blockCell));return true}
+ return false;
+}
+document.addEventListener("pointerover",e=>{if(e.pointerType==="touch")return;const b=e.target.closest?.("[data-block-cell]");if(b)blocksPreview(Number(b.dataset.blockCell))});
+document.addEventListener("pointerout",e=>{if(e.target.closest?.(".blocks-board")&&!e.relatedTarget?.closest?.(".blocks-board"))blocksPreview(null)});
+document.addEventListener("dragstart",e=>{const b=e.target.closest?.("[data-block-piece]");if(!b||!blocksSelect(Number(b.dataset.blockPiece),false))return;e.dataTransfer.setData("text/plain","deutsch-wien-piece");e.dataTransfer.effectAllowed="move"});
+document.addEventListener("dragover",e=>{const b=e.target.closest?.("[data-block-cell]");if(!b||view!=="blocks"||blocksGame?.phase!=="place")return;e.preventDefault();e.dataTransfer.dropEffect="move";blocksPreview(Number(b.dataset.blockCell))});
+document.addEventListener("drop",e=>{const b=e.target.closest?.("[data-block-cell]");if(!b||view!=="blocks"||blocksGame?.phase!=="place")return;e.preventDefault();if(e.dataTransfer.getData("text/plain")==="deutsch-wien-piece")blocksTryCell(Number(b.dataset.blockCell));blocksPreview(null)});
+document.addEventListener("dragend",()=>blocksPreview(null));
+document.addEventListener("keydown",e=>{const b=e.target.closest?.("[data-block-cell]");if(!b||view!=="blocks")return;const i=Number(b.dataset.blockCell),r=Math.floor(i/BLOCKS_SIZE),c=i%BLOCKS_SIZE,offset={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!offset)return;e.preventDefault();const next=Math.max(0,Math.min(BLOCKS_SIZE-1,r+offset[0]))*BLOCKS_SIZE+Math.max(0,Math.min(BLOCKS_SIZE-1,c+offset[1]));b.tabIndex=-1;const cell=document.querySelector('[data-block-cell="'+next+'"]');if(cell){cell.tabIndex=0;blocksFocusCell=next;cell.focus();blocksPreview(next)}});
