@@ -366,3 +366,9 @@ dialog{max-height:85dvh;overflow:auto}
 .vocab-summary{flex-wrap:wrap;gap:8px 12px}
 .vocab-summary #vocab-progress{margin-right:auto}
 @media(min-width:900px){.starter-info{grid-column:2;margin:0;align-self:start}.vocab-entry:has(.starter-reading){row-gap:3px}}
+
+/* Idle timer: prominent where studying happens, quiet in exam review, absent in statistics. */
+.timer-compact{display:flex;justify-content:flex-end;align-items:center;margin:0 0 8px}
+.timer-compact button{min-height:40px;padding:8px 13px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--red);font-size:13px;font-weight:650;white-space:nowrap}
+.timer-compact button:hover{border-color:var(--red);background:var(--paper)}
+@media(min-width:900px){.workspace-rail .timer-compact{justify-content:stretch;margin:0}.workspace-rail .timer-compact button{width:100%;min-height:38px;text-align:center}}
