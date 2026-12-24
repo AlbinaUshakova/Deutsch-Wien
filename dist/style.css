@@ -268,7 +268,7 @@ dialog{max-height:85dvh;overflow:auto}
 .timer-paused .timer-value{color:var(--amber)}
 .timer-cancel{flex:0 0 auto!important}
 #toast button{border:0;background:transparent;color:white;text-decoration:underline;font-weight:650;margin-left:8px;padding:4px}
-.desktop-lesson-label,.focus-toggle{display:none}
+.desktop-lesson-label{display:none}
 .next-task{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#e3e9df;border-radius:8px;padding:9px 12px;margin:8px 0 12px;font-size:13px}
 .next-task span{min-width:0;overflow-wrap:anywhere}
 .next-task button{background:transparent;border:0;color:var(--red);font-weight:650;padding:8px;flex:none}
@@ -305,12 +305,6 @@ dialog{max-height:85dvh;overflow:auto}
 @media(min-width:900px){
  .book-select-row{display:none}
  .desktop-lesson-label{display:inline;font-size:14px;font-weight:500;color:var(--muted)}
- .focus-toggle{display:inline-flex}
- #app.focus-mode{grid-template-columns:minmax(0,1fr);max-width:1000px;margin:auto;gap:10px}
- #app.focus-mode .workspace-rail{position:sticky;top:0;z-index:5;display:flex;align-items:flex-end;background:var(--bg);padding:6px 0}
- #app.focus-mode .desktop-lessons,#app.focus-mode .level-controls{display:none}
- #app.focus-mode .study-timer{width:280px}
- #app.focus-mode .book-select-row{display:grid}
  .custom-translation{margin-left:0}
  .extra-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
  .book-heading{margin-top:20px}
