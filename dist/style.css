@@ -342,3 +342,16 @@ dialog{max-height:85dvh;overflow:auto}
 .book-grammar-topic[data-state="2"] .book-grammar-state{color:var(--green);font-weight:650}
 .book-grammar-topic[data-state="1"] .book-grammar-state{color:var(--amber)}
 @media(max-width:500px){.book-grammar-topic{display:grid;grid-template-columns:25px minmax(0,1fr);gap:4px 9px}.book-grammar-topic .mark{grid-row:span 2}.book-grammar-state{text-align:left;grid-column:2}.book-grammar-topics{padding-inline:8px}}
+
+/* Compact progress and optional mock-exam results. */
+.book-task-total{font-size:12px;margin-top:0;text-align:right}
+.book-related{border-top:1px solid var(--line);padding-top:11px;margin-top:9px}
+.book-related .book-topic{padding-left:0;padding-right:0}
+.checkpoint-scores,.exam-score-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:10px 0 14px}
+.checkpoint-scores>div{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}
+.checkpoint-scores strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.exam-score-fields .field{margin:0;min-width:0}
+.hours-total{font-size:clamp(28px,5vw,42px);letter-spacing:-.9px;overflow-wrap:anywhere}
+.hours-summary{flex-wrap:wrap;gap:6px 12px}
+.today-line strong{white-space:nowrap;font-size:15px}
+@media(max-width:380px){.today-line strong{font-size:13px}.checkpoint-scores{grid-template-columns:1fr}}
