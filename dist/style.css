@@ -262,3 +262,56 @@ dialog{max-height:85dvh;overflow:auto}
  .workspace-rail .section-tabs button{min-height:36px;padding-block:7px}
  .study-timer{padding:9px}
 }
+
+/* Focused study workflow */
+.timer-running{border-color:var(--green)}
+.timer-paused .timer-value{color:var(--amber)}
+.timer-cancel{flex:0 0 auto!important}
+#toast button{border:0;background:transparent;color:white;text-decoration:underline;font-weight:650;margin-left:8px;padding:4px}
+.desktop-lesson-label,.focus-toggle{display:none}
+.next-task{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#e3e9df;border-radius:8px;padding:9px 12px;margin:8px 0 12px;font-size:13px}
+.next-task span{min-width:0;overflow-wrap:anywhere}
+.next-task button{background:transparent;border:0;color:var(--red);font-weight:650;padding:8px;flex:none}
+.next-lesson{margin:8px 0}
+.book-resources .text-button{font-weight:600;color:var(--red)}
+.hours-journal{border-top:1px solid var(--line);margin-top:24px;padding-top:8px}
+.hours-journal>summary,.lesson-word-review>summary{font-weight:600;cursor:pointer;padding:12px 0;color:var(--red)}
+.hours-journal .stats-card{margin:10px 0 14px}
+.vocab-summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dictionary-shortcut,.text-link{font-size:13px;color:var(--red);font-weight:600;text-decoration:none}
+.custom-section{border-bottom:1px solid var(--line);padding-bottom:12px}
+.custom-section h3{margin:0}
+.extra-form{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0}
+.extra-form[hidden]{display:none}
+.extra-form input{border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);padding:9px;min-width:0;font:inherit}
+.custom-translation{display:flex;gap:6px;margin-left:26px}
+.custom-delete{min-width:32px;border:1px solid var(--line);color:var(--muted);background:transparent;border-radius:7px}
+.custom-entry .translation-input{flex:1;min-width:0}
+.topic.vocab-status{cursor:default}
+.skill-row{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left}
+.skill-title{font-weight:600}
+.skill-title small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:5px}
+.skill-state{font-size:13px;color:var(--muted);min-width:90px;text-align:right}
+.skill-row[data-state="1"] .skill-state{color:var(--amber)}
+.skill-row[data-state="2"] .skill-state{color:var(--green);font-weight:700}
+.skills-panel .minor{margin-top:12px}
+.lesson-word-review{border-bottom:1px solid var(--line);margin-bottom:14px}
+@media(max-width:899px){
+ .study-timer.timer-running,.study-timer.timer-paused{position:sticky;top:0;z-index:6;background:var(--bg);padding:9px 0}
+ .study-timer.timer-running+.level-controls,.study-timer.timer-paused+.level-controls{top:55px}
+ .timer-actions button{padding-inline:7px}
+ .timer-display small{font-size:10px;white-space:nowrap}
+}
+@media(min-width:900px){
+ .book-select-row{display:none}
+ .desktop-lesson-label{display:inline;font-size:14px;font-weight:500;color:var(--muted)}
+ .focus-toggle{display:inline-flex}
+ #app.focus-mode{grid-template-columns:minmax(0,1fr);max-width:1000px;margin:auto;gap:10px}
+ #app.focus-mode .workspace-rail{position:sticky;top:0;z-index:5;display:flex;align-items:flex-end;background:var(--bg);padding:6px 0}
+ #app.focus-mode .desktop-lessons,#app.focus-mode .level-controls{display:none}
+ #app.focus-mode .study-timer{width:280px}
+ #app.focus-mode .book-select-row{display:grid}
+ .custom-translation{margin-left:0}
+ .extra-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+ .book-heading{margin-top:20px}
+}
