@@ -315,3 +315,18 @@ dialog{max-height:85dvh;overflow:auto}
  .extra-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
  .book-heading{margin-top:20px}
 }
+
+/* Level checks belong to the textbook, not the hour target. */
+.checkpoint-card{margin-top:24px;border:1px solid #aabcad;border-radius:11px;background:#e8eee4;padding:16px;scroll-margin-top:100px}
+.checkpoint-card h3{font-family:Georgia,serif;font-weight:500;font-size:19px;margin:0;color:var(--red)}
+.checkpoint-card .between{gap:8px;flex-wrap:wrap}
+.checkpoint-card .minor{margin:9px 0 14px;font-size:13px}
+.checkpoint-status{font-size:12px;color:var(--muted);white-space:nowrap}
+.checkpoint-status[data-status="passed"]{color:var(--green);font-weight:700}
+.checkpoint-status[data-status="review"]{color:var(--amber);font-weight:600}
+.checkpoint-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.checkpoint-link{background:var(--red);border-radius:7px;padding:10px 12px;color:white;font-size:13px;font-weight:650;text-decoration:none}
+.checkpoint-actions .text-button{color:var(--red);font-size:13px}
+.checkpoint-options .selected{border-color:var(--red);background:#e0e8df;color:var(--red)}
+.checkpoint-next{display:block;margin:12px 0 0 auto}
+.lesson-checkpoint{display:block;font-size:10px;color:var(--red);font-weight:600;margin-top:2px}
