@@ -921,3 +921,121 @@ dialog:has(.settings-layout){width:min(790px,calc(100vw - 32px));max-width:none;
  .writing-keys button{font-size:15px;min-height:40px}
  .writing-key-row .keyboard-space{font-size:12px}
 }
+
+/* Mobile: a quiet, task-first layout, without repeated game headings. */
+@media(max-width:599px){
+ .shell{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right));padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+ header{padding:calc(5px + env(safe-area-inset-top)) 0 5px;margin-bottom:3px;min-height:54px;gap:6px}
+ .brand{font-size:clamp(21px,6.2vw,25px)}
+ .head-actions{gap:2px}
+ .head-actions .alphabet-link,.settings{min-height:44px}
+ .settings{width:44px;height:44px}
+ .level-controls{display:flex;flex-direction:column;gap:0;padding:0;margin:0 0 8px}
+ .section-tabs{order:-1;gap:0}
+ .section-tabs button{min-height:44px;padding:6px 2px;font-size:13px}
+ .level-tabs{gap:6px;margin:0}
+ .level-tabs button{min-height:44px;padding:5px}
+ .workspace-rail:has(.timer-compact){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;position:sticky;top:env(safe-area-inset-top);z-index:4;background:var(--bg);margin-bottom:8px}
+ .workspace-rail:has(.timer-compact) .level-controls{display:contents}
+ .workspace-rail:has(.timer-compact) .section-tabs{grid-row:1;grid-column:1/-1}
+ .workspace-rail:has(.timer-compact) .level-tabs{grid-row:2;grid-column:1;min-width:0}
+ .timer-compact{grid-row:2;grid-column:2;margin:0 0 0 8px}
+ .timer-compact button{min-height:44px;padding:8px 12px}
+ .study-timer{margin:0 0 4px;padding:4px 0;gap:6px}
+ .timer-actions{gap:4px}
+ .timer-actions button{min-height:40px}
+ .book-panel{padding-top:3px}
+ .book-panel .bar{margin:5px 0 10px}
+ .book-select-row{margin-bottom:10px}
+ .book-select-row select{min-height:44px;font-size:16px;min-width:0;text-overflow:ellipsis}
+ .book-arrow{min-height:44px}
+ .book-heading{margin:12px 0 2px;align-items:baseline;flex-wrap:wrap}
+ .book-heading h3{font-size:clamp(25px,7vw,30px)}
+ .book-heading .minor{white-space:normal}
+ .book-resources{margin:3px 0 3px;gap:0 12px}
+ .next-task button{padding:8px 0}
+ .exam-tabs{margin:0 0 7px}
+ .exam-tabs button{min-height:44px;padding:6px 4px;font-size:14px}
+ .topics-panel{padding:3px 0}
+ .topics-panel .bar{margin:6px 0 9px}
+ .filters{margin:4px 0 4px;gap:0;justify-content:space-between}
+ .filters button{min-height:44px;padding:5px 5px}
+ .search{min-height:44px;font-size:16px}
+ .hours-summary{margin-bottom:6px}
+ .hour-toolbar{margin-bottom:12px}
+ .hour-quick{min-height:44px}
+ .hour-grid{gap:5px;max-width:345px}
+ .game-tabs{gap:0;margin:0 0 8px;justify-content:space-between}
+ .game-tabs button{min-height:44px;flex:1;text-align:center;font-size:14px;padding-inline:3px}
+ .game-tabs button:last-child{flex:1.5}
+ .blocks-header h2,.practice-heading h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0}
+ .blocks-header{align-items:center;gap:8px;padding:2px 0 7px;margin:0 0 7px}
+ .blocks-header>div:first-child{min-width:0}
+ .blocks-header p{font-size:11px;line-height:1.4}
+ .blocks-score{gap:10px}
+ .blocks-score strong{font-size:23px}
+ .blocks-score span{font-size:11px}
+ .blocks-layout{gap:6px}
+ .blocks-question{padding:0}
+ .blocks-question>.minor{font-size:12px}
+ .blocks-word{margin:4px 0 5px;gap:2px 7px}
+ .blocks-word h3{font-size:clamp(22px,6.2vw,29px)}
+ .blocks-ipa,.blocks-russian-reading{font-size:13px;overflow-wrap:anywhere}
+ .blocks-answers{gap:2px 8px}
+ .blocks-answers button{min-height:44px;padding:6px 4px;font-size:14px}
+ .practice-skip{margin-top:0;min-height:44px;padding-block:6px}
+ .blocks-board-wrap{padding:5px}
+ .blocks-board{gap:3px}
+ .blocks-play{max-width:390px}
+ .blocks-under{margin:0}
+ .blocks-under p:empty{display:none}
+ .blocks-reset{margin-left:auto;min-height:44px}
+ .blocks-placement{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;align-items:baseline}
+ .blocks-placement h3{font-family:var(--sans);font-size:14px;margin:0;text-align:right}
+ .blocks-placement .blocks-tray{grid-column:1/-1;min-height:67px;margin:3px 0 0}
+ .blocks-placement .blocks-piece-slot,.blocks-placement .blocks-piece-slot.blocks-placeholder{min-height:67px}
+ .blocks-placement .blocks-piece{height:67px;padding:2px}
+ .blocks-placement .blocks-mini{width:min(100%,calc(var(--piece-width)*19px + (var(--piece-width) - 1)*2px))}
+ .practice-panel{position:relative;padding:2px 0 9px}
+ .practice-heading{position:absolute;right:0;top:2px;margin:0;gap:0}
+ .practice-instruction{padding-right:47px;min-height:21px;margin:0 0 9px;line-height:1.45}
+ .pair-grid{gap:7px}
+ .pair-column{gap:4px;grid-template-rows:auto repeat(6,minmax(48px,auto))}
+ .pair-option{font-size:14px;min-height:48px;padding:6px 7px}
+ .practice-bottom{margin:10px 0 0}
+ .writing-prompt{margin:12px 0 8px;font-size:clamp(25px,7vw,32px)}
+ #write-answer{min-height:48px;padding:8px 3px}
+ .writing-keys{margin:10px 0 8px;gap:4px}
+ .writing-key-row{gap:3px}
+ .writing-keys button{min-height:45px;font-size:16px;touch-action:manipulation}
+ .writing-actions{margin-top:10px;gap:8px 12px}
+ .writing-actions .text-button{padding-inline:0}
+ .practice-reveal{margin:6px 0 10px;padding:9px 0}
+ dialog,dialog:has(.settings-layout){max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:calc(100vw - 20px);max-width:calc(100vw - 20px);padding:12px 15px}
+ dialog>form[method="dialog"]{position:sticky;top:0;z-index:3;background:var(--paper);margin:0}
+ .dialog-head{margin:0 0 10px;min-height:48px;border-bottom:1px solid var(--line)}
+ .dialog-head h2{font-size:clamp(24px,6.2vw,30px);overflow-wrap:anywhere}
+ .dialog-head .close{flex:0 0 44px;width:44px;height:44px}
+ .settings-layout{gap:15px}
+ .settings-layout h3{font-size:23px}
+ .settings-resource-actions a{min-height:44px}
+ .settings-resource,.settings-link{min-height:44px;padding-block:4px}
+ .settings-data{padding:10px 0}
+ .vocab-section{padding-top:12px}
+ .translation-input,.field input,.field select,.extra-form input,.source-input{font-size:16px}
+}
+@media(max-width:599px) and (max-height:740px){
+ .blocks-play{max-width:min(100%,max(236px,calc(100dvh - 290px)))}
+ .pair-column{grid-template-rows:auto repeat(6,minmax(44px,auto))}
+ .pair-option{min-height:44px;padding-block:5px}
+}
+@media(max-width:359px){
+ .section-tabs button{font-size:12px}
+ .blocks-header p{font-size:10px}
+ .blocks-score{gap:7px}
+ .timer-actions button{padding-inline:5px}
+ .timer-display{gap:3px}
+ .timer-value{font-size:17px}
+ .writing-keys button{font-size:14px}
+ .filters button{padding-inline:3px}
+}

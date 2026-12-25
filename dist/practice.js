@@ -74,7 +74,7 @@ function games(){
 }
 function practiceRefresh(focus){const panel=document.querySelector('.workspace-content[data-view="blocks"]');if(!panel)return;panel.innerHTML=games();if(focus)panel.querySelector(focus)?.focus({preventScroll:true})}
 function practiceClick(d,button){
- if(d.gameMode&&["blocks","pairs","write"].includes(d.gameMode)){blocksStopDrag();blocksStopKeyboard();gameMode=d.gameMode;practiceRefresh('[data-game-mode="'+gameMode+'"]');return true}
+ if(d.gameMode&&["blocks","pairs","write"].includes(d.gameMode)){blocksStopDrag();blocksStopKeyboard();gameMode=d.gameMode;practiceRefresh('[data-game-mode="'+gameMode+'"]');window.scrollTo(0,0);return true}
  if(gameMode==="pairs"){
   if(d.pairSide&&practiceState.pairs){pairsPick(practiceState.pairs,d.pairSide,d.pairKey);practiceSave();practiceRefresh();return true}
   if(Object.hasOwn(d,"pairsNew")){practiceState.pairs=pairsRound();practiceSave();practiceRefresh(".pair-option");return true}
