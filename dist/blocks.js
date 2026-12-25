@@ -434,8 +434,8 @@ function blocksQuestionReading(q){
  return '<span class="blocks-ipa" lang="de-fonipa" title="IPA · словарное произношение">['+escapeAttr(word.ipa)+']</span><span class="blocks-russian-reading" lang="ru" title="Приблизительное произношение русскими буквами">≈ '+escapeAttr(word.reading)+'</span>';
 }
 function blocksQuiz(g,pool){
- if(g.phase==="over")return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Игра окончена</span><h3>Нет места для фигур</h3><div class="blocks-result"><strong>'+g.score+'</strong><span>очков · '+g.answered+' слов</span></div><button type="button" class="primary full" data-block-new>Играть ещё</button></div></div>';
- if(g.phase==="place")return '<div class="blocks-quiz"><div class="blocks-question blocks-placement"><span class="blocks-correct">✓ Верно</span><h3>Размести фигуры</h3>'+blocksTray(g)+'<p class="note">Перетащи фигуры на поле.</p></div></div>';
+ if(g.phase==="over")return '<div class="blocks-quiz"><div class="blocks-question"><h3>Нет места для фигур</h3><div class="blocks-result"><strong>'+g.score+'</strong><span>очков · '+g.answered+' слов</span></div><button type="button" class="primary full" data-block-new>Играть ещё</button></div></div>';
+ if(g.phase==="place")return '<div class="blocks-quiz"><div class="blocks-question blocks-placement"><span class="blocks-correct">✓ Верно</span><h3>Перетащи фигуры</h3>'+blocksTray(g)+'</div></div>';
  const q=g.question;if(!q)return '<div class="blocks-quiz"><p class="note">Нет доступных слов для следующего вопроса.</p></div>';
  return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Выбери перевод</span><div class="blocks-word"><h3 lang="de">'+escapeAttr(q.de)+'</h3>'+blocksQuestionReading(q)+'</div><div class="blocks-answers">'+q.options.map((answer,i)=>'<button type="button" data-block-answer="'+i+'" '+(q.wrong.includes(i)?'class="wrong" disabled':'')+'>'+escapeAttr(answer)+'</button>').join("")+'</div><p class="blocks-feedback" role="status">'+(q.wrong.length?'Попробуй ещё раз.':'')+'</p></div></div>';
 }
@@ -444,7 +444,7 @@ function blocks(){
  const g=blocksGame;
  if(!eligible.length)return '<section class="blocks-empty"><div class="between"><h2>Блоки</h2><span class="minor">'+pool.length+' слов</span></div><p class="note">Для игры нужны минимум 4 разных слова из добавленных уроков.</p><button class="text-button" data-section="book">К учебнику</button></section>';
  return '<section class="blocks-panel"><div class="blocks-header"><div><h2>Блоки</h2><p class="minor">'+blocksLessonLabel()+' · '+blocksCountLabel(pool.length)+'</p></div><div class="blocks-score"><div><span>Очки</span><strong>'+g.score+'</strong></div><div><span>Рекорд</span><strong>'+blocksBest+'</strong></div></div></div>'+
- '<div class="blocks-layout">'+blocksQuiz(g,pool)+'<div class="blocks-play"><div class="blocks-board-wrap">'+blocksBoard(g)+'</div><div class="blocks-under"><p class="minor" id="blocks-status" role="status">'+(g.gain?'+'+g.gain+' очков · ':'')+(g.phase==="quiz"?'Ответь, чтобы получить 3 фигуры.':g.phase==="over"?'Игра окончена.':'Осталось фигур: '+g.pieces.filter(x=>x!==null).length)+'</p><button class="text-button blocks-reset" type="button" data-block-new aria-label="Начать новую игру">Заново</button></div></div></div></section>';
+ '<div class="blocks-layout">'+blocksQuiz(g,pool)+'<div class="blocks-play"><div class="blocks-board-wrap">'+blocksBoard(g)+'</div><div class="blocks-under"><p class="minor" id="blocks-status" role="status">'+(g.gain?'+'+g.gain+' очков':'')+'</p>'+(g.phase==="over"?'':'<button class="text-button blocks-reset" type="button" data-block-new aria-label="Начать новую игру">Заново</button>')+'</div></div></div></section>';
 }
 function blocksRefresh(focus){
  if(view!=="blocks")return;
