@@ -1039,3 +1039,6 @@ dialog:has(.settings-layout){width:min(790px,calc(100vw - 32px));max-width:none;
  .writing-keys button{font-size:14px}
  .filters button{padding-inline:3px}
 }
+
+/* The active activity tab supplies the title; show just the prompt and count. */
+@media(min-width:600px){.writing-panel{position:relative}.writing-panel .practice-heading{position:absolute;right:0;top:2px;margin:0}.writing-panel .practice-instruction{padding-right:48px}}
