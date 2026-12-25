@@ -782,3 +782,39 @@ dialog{border-radius:3px;box-shadow:0 12px 45px #24242f18}
  .blocks-question{padding:4px 0}
 }
 @media(max-width:380px){.filters button{padding-inline:6px;font-size:12px}.book-progress-heading .minor{font-size:11px}}
+
+/* Settings as an editorial index: grouped resources, clear actions, no
+   decorative icons, nested card grid, or duplicated resource names. */
+dialog:has(.settings-layout){width:min(790px,calc(100vw - 32px));max-width:none;padding:28px 30px}
+.settings-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px 30px}
+.settings-section{min-width:0}
+.settings-layout h3{font-family:var(--serif);font-weight:400;font-size:27px;line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
+.settings-resource{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:9px 0;min-height:52px;line-height:1.4}
+.settings-resource>span{min-width:0;color:var(--ink);font-size:15px}
+.settings-resource-actions{display:flex;gap:10px;align-items:center;flex:none}
+.settings-resource-actions a{color:var(--accent);font-size:13px;text-decoration:none!important;min-height:36px;display:inline-flex;align-items:center;padding:3px 5px;border-bottom:1px solid var(--line)}
+.settings-resource-actions a:hover{border-color:var(--accent);color:var(--accent-deep)}
+.settings-link{display:flex;align-items:center;min-height:52px;padding:9px 0;border-top:1px solid var(--line);color:var(--accent);font-size:15px;text-decoration:none!important}
+.settings-link:hover{text-decoration:underline!important}
+.settings-data{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:17px 0}
+.settings-data h3{font-size:25px;margin:0}
+.settings-data .note{font-size:13px;margin:4px 0 0}
+.settings-data-actions{display:flex;flex-wrap:wrap;gap:8px}
+.settings-data-actions button{color:var(--accent);border-radius:0;min-height:44px;font-size:14px}
+.settings-data-actions button:hover{border-color:var(--accent)}
+.settings-help{grid-column:1/-1;border:0;margin:0;padding:0}
+.settings-help summary{color:var(--muted);min-height:44px}
+.settings-help a{font-size:13px;color:var(--accent)}
+.lesson-words-button,.timer-compact button{font-weight:400!important}
+.translation-row{border-radius:0;border-width:0 0 1px;background:transparent}
+.translation-row:focus-within{border-color:var(--accent)}
+.blocks-result{margin:8px 0 16px}
+@media(max-width:620px){
+ dialog:has(.settings-layout){width:calc(100vw - 28px);padding:20px}
+ .settings-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+ .settings-layout h3{font-size:25px}
+ .settings-data{display:block;padding:14px 0}
+ .settings-data-actions{margin-top:12px}
+ .settings-data-actions button{flex:1}
+ .settings-resource,.settings-link{min-height:48px;padding:7px 0}
+}

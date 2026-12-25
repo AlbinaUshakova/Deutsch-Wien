@@ -434,7 +434,7 @@ function blocksQuestionReading(q){
  return '<span class="blocks-ipa" lang="de-fonipa" title="IPA · словарное произношение">['+escapeAttr(word.ipa)+']</span><span class="blocks-russian-reading" lang="ru" title="Приблизительное произношение русскими буквами">≈ '+escapeAttr(word.reading)+'</span>';
 }
 function blocksQuiz(g,pool){
- if(g.phase==="over")return '<div class="blocks-quiz"><div class="blocks-question"><h3>Нет места для фигур</h3><div class="blocks-result"><strong>'+g.score+'</strong><span>очков · '+g.answered+' слов</span></div><button type="button" class="primary full" data-block-new>Играть ещё</button></div></div>';
+ if(g.phase==="over")return '<div class="blocks-quiz"><div class="blocks-question"><h3>Нет места для фигур</h3><div class="blocks-result"><span>'+g.answered+' слов</span></div><button type="button" class="primary full" data-block-new>Играть ещё</button></div></div>';
  if(g.phase==="place")return '<div class="blocks-quiz"><div class="blocks-question blocks-placement"><span class="blocks-correct">✓ Верно</span><h3>Перетащи фигуры</h3>'+blocksTray(g)+'</div></div>';
  const q=g.question;if(!q)return '<div class="blocks-quiz"><p class="note">Нет доступных слов для следующего вопроса.</p></div>';
  return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Выбери перевод</span><div class="blocks-word"><h3 lang="de">'+escapeAttr(q.de)+'</h3>'+blocksQuestionReading(q)+'</div><div class="blocks-answers">'+q.options.map((answer,i)=>'<button type="button" data-block-answer="'+i+'" '+(q.wrong.includes(i)?'class="wrong" disabled':'')+'>'+escapeAttr(answer)+'</button>').join("")+'</div><p class="blocks-feedback" role="status">'+(q.wrong.length?'Попробуй ещё раз.':'')+'</p></div></div>';
