@@ -13,7 +13,7 @@ function blocksShuffle(a,random=Math.random){const out=[...a];for(let i=out.leng
 // User-supplied Listvin vocabulary, arranged by lesson. Only this explicit
 // list supplies questions and answers in Blocks; study/exam data is separate.
 // To add a lesson, append its numbered list here.
-const BLOCKS_VOCAB_VERSION="listvin-user-lesson1-v1";
+const BLOCKS_VOCAB_VERSION="listvin-user-lessons1-2-v1";
 const BLOCKS_LESSON_WORDS={
  1:[
   ["greeting","Guten Tag!","добрый день!","ˈɡuːtən taːk","гу́тэн так"],
@@ -110,6 +110,97 @@ const BLOCKS_LESSON_WORDS={
   ["intro","sehr","очень","zeːɐ̯","зэр"],
   ["activity","am Computer sitzen","сидеть за компьютером","am kɔmˈpjuːtɐ ˈzɪtsn̩","ам компью́та зи́цэн"],
   ["activity","im Internet surfen","«сидеть» в интернете","ɪm ˈɪntɐˌnɛt ˈsœːɐ̯fn̩","им и́нтанэт сё́рфэн"]
+ ],
+ 2:[
+  ["question","Was ist das?","Что это?","vas ɪst das","вас ист дас"],
+  ["question","Wer ist das?","Кто это?","veːɐ̯ ɪst das","вэр ист дас"],
+  ["question","Wo ist das?","Где это?","voː ɪst das","во ист дас"],
+  ["question","Wann ist …?","Когда будет …?","van ɪst","ван ист …"],
+  ["question","Wie geht’s?","Как дела?","viː ɡeːts","ви гейтс"],
+  ["question","Wie geht es Ihnen?","Как у Вас дела?","viː ɡeːt ɛs ˈiːnən","ви гейт эс и́нэн"],
+  ["question","Wie heißen Sie?","Как Вас зовут?","viː ˈhaɪ̯sn̩ ziː","ви ха́йсэн зи"],
+  ["question","Woher kommen Sie?","Откуда Вы (родом)?","voˈheːɐ̯ ˈkɔmən ziː","вохэ́р ко́мэн зи"],
+  ["question","Wo wohnen Sie?","Где Вы живете?","voː ˈvoːnən ziː","во во́нэн зи"],
+  ["question","Wie alt sind Sie?","Сколько Вам лет?","viː alt zɪnt ziː","ви альт зинт зи"],
+  ["question","Was sind Sie von Beruf?","Кто Вы по профессии?","vas zɪnt ziː fɔn bəˈʁuːf","вас зинт зи фон бэру́ф"],
+  ["question","Wie lange arbeiten Sie bei …?","Как долго Вы работаете в …?","viː ˈlaŋə ˈaʁbaɪ̯tn̩ ziː baɪ̯","ви ла́нгэ а́рбайтэн зи бай …"],
+  ["question","Wie finden Sie …?","Как Вы находите / Как Вам нравится …?","viː ˈfɪndn̩ ziː","ви фи́ндэн зи …"],
+  ["question","Was ist los?","Что случилось?","vas ɪst loːs","вас ист лос"],
+  ["question","Wie heißt das auf Deutsch?","Как это называется по-немецки?","viː haɪ̯st das aʊ̯f dɔʏ̯tʃ","ви хайст дас ауф дойч"],
+  ["noun","der Arzt","врач","deːɐ̯ aːɐ̯tst","дэр артст"],
+  ["noun","die Ärztin","врач","diː ˈɛːɐ̯tstɪn","ди э́рцтин"],
+  ["noun","der Buchhalter","бухгалтер","deːɐ̯ ˈbuːxˌhaltɐ","дэр бу́ххальта"],
+  ["noun","die Buchhalterin","бухгалтер","diː ˈbuːxˌhaltəʁɪn","ди бу́ххальтэрин"],
+  ["noun","der Direktor","директор","deːɐ̯ diˈʁɛktoːɐ̯","дэр дирэ́ктор"],
+  ["noun","die Direktorin","директор","diː diʁɛkˈtoːʁɪn","ди дирэкто́рин"],
+  ["noun","der Fahrer","водитель","deːɐ̯ ˈfaːʁɐ","дэр фа́ра"],
+  ["noun","die Fahrerin","водитель","diː ˈfaːʁəʁɪn","ди фа́рэрин"],
+  ["noun","der Geschäftsmann","предприниматель, бизнесмен","deːɐ̯ ɡəˈʃɛftsˌman","дэр гэшэ́фтсман"],
+  ["noun","die Geschäftsfrau","предпринимательница","diː ɡəˈʃɛftsˌfʁaʊ̯","ди гэшэ́фтсфрау"],
+  ["noun","der Informatiker","программист","deːɐ̯ ɪnfɔʁˈmaːtɪkɐ","дэр информа́тика"],
+  ["noun","die Informatikerin","программист","diː ɪnfɔʁˈmaːtɪkəʁɪn","ди информа́тикэрин"],
+  ["noun","der Ingenieur","инженер","deːɐ̯ ɪnʒeˈni̯øːɐ̯","дэр инжэньё́р"],
+  ["noun","die Ingenieurin","инженер","diː ɪnʒeˈni̯øːʁɪn","ди инжэньё́рин"],
+  ["noun","der Journalist","журналист","deːɐ̯ ʒʊʁnaˈlɪst","дэр журнали́ст"],
+  ["noun","die Journalistin","журналистка","diː ʒʊʁnaˈlɪstɪn","ди журнали́стин"],
+  ["noun","der Koch","повар","deːɐ̯ kɔx","дэр кох"],
+  ["noun","die Köchin","повар","diː ˈkœçɪn","ди кё́хьин"],
+  ["noun","der Lehrer","учитель","deːɐ̯ ˈleːʁɐ","дэр ле́ра"],
+  ["noun","die Lehrerin","учительница","diː ˈleːʁəʁɪn","ди ле́рэрин"],
+  ["noun","der Mechaniker","механик","deːɐ̯ meˈçaːnɪkɐ","дэр мэхьа́ника"],
+  ["noun","die Mechanikerin","механик","diː meˈçaːnɪkəʁɪn","ди мэхьа́никэрин"],
+  ["noun","der Polizist","полицейский","deːɐ̯ poliˈtsɪst","дэр полици́ст"],
+  ["noun","die Polizistin","полицейская","diː poliˈtsɪstɪn","ди полици́стин"],
+  ["noun","der Sekretär","секретарь","deːɐ̯ zekʁeˈtɛːɐ̯","дэр зэкрэтэ́р"],
+  ["noun","die Sekretärin","секретарь","diː zekʁeˈtɛːʁɪn","ди зэкрэтэ́рин"],
+  ["noun","der Verkäufer","продавец","deːɐ̯ fɛɐ̯ˈkɔʏ̯fɐ","дэр фэрко́йфа"],
+  ["noun","die Verkäuferin","продавщица","diː fɛɐ̯ˈkɔʏ̯fəʁɪn","ди фэрко́йфэрин"],
+  ["interrogative","wer","кто?","veːɐ̯","вэр"],
+  ["interrogative","was","что?","vas","вас"],
+  ["interrogative","wie","как, каков?","viː","ви"],
+  ["interrogative","wann","когда?","van","ван"],
+  ["interrogative","wo","где?","voː","во"],
+  ["interrogative","wohin","куда?","voˈhɪn","вохи́н"],
+  ["interrogative","woher","откуда?","voˈheːɐ̯","вохэ́р"],
+  ["number","zehn","десять (10)","tseːn","цэн"],
+  ["number","elf","одиннадцать (11)","ɛlf","эльф"],
+  ["number","zwölf","двенадцать (12)","tsvœlf","цвёльф"],
+  ["number","dreizehn","тринадцать (13)","ˈdʁaɪ̯ˌtseːn","дра́йцэн"],
+  ["number","vierzehn","четырнадцать (14)","ˈfɪʁˌtseːn","фи́рцэн"],
+  ["number","fünfzehn","пятнадцать (15)","ˈfʏnfˌtseːn","фю́нфцэн"],
+  ["number","sechzehn","шестнадцать (16)","ˈzɛçˌtseːn","зэ́хьцэн"],
+  ["number","siebzehn","семнадцать (17)","ˈziːpˌtseːn","зи́пцэн"],
+  ["number","achtzehn","восемнадцать (18)","ˈaxtˌtseːn","а́хтцэн"],
+  ["number","neunzehn","девятнадцать (19)","ˈnɔʏ̯nˌtseːn","но́йнцэн"],
+  ["number","zwanzig","двадцать (20)","ˈtsvantsɪç","цва́нцихь"],
+  ["number","einundzwanzig","двадцать один (21)","ˈaɪ̯nʊntˌtsvantsɪç","а́йнунтцванцихь"],
+  ["number","zweiundzwanzig","двадцать два (22)","ˈtsvaɪ̯ʊntˌtsvantsɪç","цва́йунтцванцихь"],
+  ["number","dreiundzwanzig","двадцать три (23)","ˈdʁaɪ̯ʊntˌtsvantsɪç","дра́йунтцванцихь"],
+  ["number","vierundzwanzig","двадцать четыре (24)","ˈfiːɐ̯ʊntˌtsvantsɪç","фи́рунтцванцихь"],
+  ["number","fünfundzwanzig","двадцать пять (25)","ˈfʏnfʊntˌtsvantsɪç","фю́нфунтцванцихь"],
+  ["number","sechsundzwanzig","двадцать шесть (26)","ˈzɛksʊntˌtsvantsɪç","зэ́ксунтцванцихь"],
+  ["number","siebenundzwanzig","двадцать семь (27)","ˈziːbn̩ʊntˌtsvantsɪç","зи́бэнунтцванцихь"],
+  ["number","achtundzwanzig","двадцать восемь (28)","ˈaxtʊntˌtsvantsɪç","а́хтунтцванцихь"],
+  ["number","neunundzwanzig","двадцать девять (29)","ˈnɔʏ̯nʊntˌtsvantsɪç","но́йнунтцванцихь"],
+  ["number","dreißig","тридцать (30)","ˈdʁaɪ̯sɪç","дра́йсихь"],
+  ["number","vierzig","сорок (40)","ˈfɪʁtsɪç","фи́рцихь"],
+  ["number","fünfzig","пятьдесят (50)","ˈfʏnftsɪç","фю́нфцихь"],
+  ["number","sechzig","шестьдесят (60)","ˈzɛçtsɪç","зэ́хьцихь"],
+  ["number","siebzig","семьдесят (70)","ˈziːptsɪç","зи́пцихь"],
+  ["number","achtzig","восемьдесят (80)","ˈaxtsɪç","а́хтцихь"],
+  ["number","neunzig","девяносто (90)","ˈnɔʏ̯ntsɪç","но́йнцихь"],
+  ["number","hundert","сто (100)","ˈhʊndɐt","ху́ндат"],
+  ["number","einhundert","сто (100)","ˈaɪ̯nˌhʊndɐt","а́йнхундат"],
+  ["verb","sitzen","сидеть","ˈzɪtsn̩","зи́цэн"],
+  ["verb","tanzen","танцевать","ˈtantsn̩","та́нцэн"],
+  ["verb","heißen","зваться, называться","ˈhaɪ̯sn̩","ха́йсэн"],
+  ["verb","reisen","путешествовать","ˈʁaɪ̯zn̩","ра́йзэн"],
+  ["verb","schließen","закрывать","ˈʃliːsn̩","шли́сэн"],
+  ["verb","finden","находить","ˈfɪndn̩","фи́ндэн"],
+  ["verb","baden","купаться","ˈbaːdn̩","ба́дэн"],
+  ["verb","arbeiten","работать","ˈaʁbaɪ̯tn̩","а́рбайтэн"],
+  ["verb","antworten","отвечать","ˈantvɔʁtn̩","а́нтвортэн"],
+  ["verb","öffnen","открывать","ˈœfnən","ё́фнэн"]
  ]
 };
 function blocksWordPool(){
@@ -117,16 +208,17 @@ function blocksWordPool(){
  for(const [lesson,rows] of Object.entries(BLOCKS_LESSON_WORDS))for(const [kind,de,ru,ipa,reading] of rows){
   const key=normalizedWord(de),meaning=normalizedWord(ru);if(!key||!meaning)continue;
   const existing=byGerman.get(key);
-  if(existing){if(!existing.meanings.includes(meaning)){existing.meanings.push(meaning);existing.ru+=" / "+ru}continue}
-  byGerman.set(key,{key,de,ru,ipa,reading,kind,lesson:Number(lesson),meanings:[meaning]});
+  if(existing){if(!existing.lessons.includes(Number(lesson)))existing.lessons.push(Number(lesson));if(!existing.meanings.includes(meaning)){existing.meanings.push(meaning);existing.ru+=" / "+ru}continue}
+  byGerman.set(key,{key,de,ru,ipa,reading,kind,lesson:Number(lesson),lessons:[Number(lesson)],meanings:[meaning]});
  }
  return [...byGerman.values()];
 }
+function blocksCountLabel(count){const last=count%10,teen=count%100>=11&&count%100<=14;return count+" "+(!teen&&last===1?"слово и фраза":!teen&&last>=2&&last<=4?"слова и фразы":"слов и фраз")}
 function blocksLessonLabel(){
  const lessons=Object.keys(BLOCKS_LESSON_WORDS).map(Number).sort((a,b)=>a-b);
  return lessons.length===1?"Урок "+lessons[0]:"Уроки "+lessons.join(", ");
 }
-const BLOCKS_EQUIVALENT=[["momentan","jetzt"],["tschüs","auf wiedersehen"]];
+const BLOCKS_EQUIVALENT=[["momentan","jetzt"],["tschüs","auf wiedersehen"],["wie geht’s","wie geht es ihnen"],["hundert","einhundert"],["der geschäftsmann","die geschäftsfrau"],["der journalist","die journalistin"],["der polizist","die polizistin"],["der verkäufer","die verkäuferin"],["der lehrer","die lehrerin"]];
 function blocksSimilar(a,b){return a.key!==b.key&&BLOCKS_EQUIVALENT.some(group=>group.includes(a.key)&&group.includes(b.key))}
 function blocksChoices(pool,word,random=Math.random){
  const used=new Set(word.meanings),out=[];
@@ -211,8 +303,12 @@ function blocksEnsure(pool){
  if(!blocksGame)blocksGame=blocksNewGame();
  const g=blocksGame;
  if(g.bank!==BLOCKS_VOCAB_VERSION){
-  // Keep the grid, points and record, but discard the former vocabulary.
-  g.bank=BLOCKS_VOCAB_VERSION;g.used=[];g.question=null;blocksSave();
+  // Preserve the grid, points, record and already reviewed words when
+  // more user-supplied lessons are appended. Discard only the legacy bank.
+  if(typeof g.bank==="string"&&g.bank.startsWith("listvin-user-")){
+   const keys=new Set(pool.map(w=>w.key));g.used=g.used.filter(key=>keys.has(key));
+  }else{g.used=[];g.question=null}
+  g.bank=BLOCKS_VOCAB_VERSION;blocksSave();
  }
  if(g.phase==="quiz"){
   const word=pool.find(w=>w.key===g.question?.key);
@@ -252,7 +348,7 @@ function blocks(){
  const pool=blocksWordPool(),eligible=blocksEligible(pool);blocksEnsure(pool);
  const g=blocksGame;
  if(!eligible.length)return '<section class="blocks-empty"><div class="between"><h2>Блоки</h2><span class="minor">'+pool.length+' слов</span></div><p class="note">Для игры нужны минимум 4 разных слова из добавленных уроков.</p><button class="text-button" data-section="book">К учебнику</button></section>';
- return '<section class="blocks-panel"><div class="blocks-header"><div><h2>Блоки</h2><p class="minor">'+blocksLessonLabel()+' · '+pool.length+' слова и фразы</p></div><div class="blocks-score"><div><span>Очки</span><strong>'+g.score+'</strong></div><div><span>Рекорд</span><strong>'+blocksBest+'</strong></div></div></div>'+
+ return '<section class="blocks-panel"><div class="blocks-header"><div><h2>Блоки</h2><p class="minor">'+blocksLessonLabel()+' · '+blocksCountLabel(pool.length)+'</p></div><div class="blocks-score"><div><span>Очки</span><strong>'+g.score+'</strong></div><div><span>Рекорд</span><strong>'+blocksBest+'</strong></div></div></div>'+
  '<div class="blocks-layout">'+blocksQuiz(g,pool)+'<div class="blocks-play"><div class="blocks-board-wrap">'+blocksBoard(g)+'</div><div class="blocks-under"><p class="minor" id="blocks-status" role="status">'+(g.gain?'+'+g.gain+' очков · ':'')+(g.phase==="quiz"?'Ответь, чтобы получить 3 фигуры.':g.phase==="over"?'Игра окончена.':'Осталось фигур: '+g.pieces.filter(x=>x!==null).length)+'</p><button class="text-button blocks-reset" type="button" data-block-new aria-label="Начать новую игру">Заново</button></div></div></div></section>';
 }
 function blocksRefresh(focus){
