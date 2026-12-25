@@ -671,3 +671,13 @@ a[target="_blank"]:focus-visible{outline-offset:3px}
 }
 @media(max-width:380px){.brand{font-size:24px}.book-resources{gap:10px}}
 @media(min-width:900px) and (max-height:650px){.book-panel h2,.blocks-header h2{font-size:44px}}
+
+/* Exam readiness: one quiet indigo scale, with the symbol distinguishing
+   unstudied, in progress (dot), and mastered (check). */
+.topic .mark{background:transparent;border-color:#d1d1d4;color:var(--muted)}
+.topic[data-state="1"] .mark{background:#efedf8;border-color:#bcb7df;color:#443aa8}
+.topic[data-state="2"] .mark{background:var(--accent);border-color:var(--accent);color:#fff}
+.topic[data-state="1"] .state,.skill-row[data-state="1"] .skill-state,.book-grammar-topic[data-state="1"] .book-grammar-state,.checkpoint-status[data-status="review"]{color:#5146ad;font-weight:400}
+.topic[data-state="2"] .state,.skill-row[data-state="2"] .skill-state,.book-grammar-topic[data-state="2"] .book-grammar-state,.checkpoint-status[data-status="passed"]{color:var(--accent);font-weight:400}
+.topic[data-state="2"] .topic-title{color:var(--ink)}
+.filters button.active{background:var(--accent-soft);color:var(--accent);border-color:#c1bce1}
