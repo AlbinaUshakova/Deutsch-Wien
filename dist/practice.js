@@ -5,10 +5,11 @@ const PRACTICE_STORE="deutsch-wien-practice-v1";
 let practiceState={pairs:null,write:null},practiceLoaded=false,writeShift=false;
 function practicePool(){return blocksWordPool()}
 function practiceMap(){return new Map(practicePool().map(w=>[w.key,w]))}
-function practiceSave(){try{localStorage.setItem(PRACTICE_STORE,JSON.stringify(practiceState))}catch{}}
+function practiceStoreKey(){return PRACTICE_STORE+(typeof practiceSongId!=="undefined"&&practiceSongId?"-song-"+practiceSongId:"")}
+function practiceSave(){try{localStorage.setItem(practiceStoreKey(),JSON.stringify(practiceState))}catch{}}
 function practiceLoad(){
  if(practiceLoaded)return;practiceLoaded=true;
- try{const s=JSON.parse(localStorage.getItem(PRACTICE_STORE)||"null");if(s&&typeof s==="object")practiceState={pairs:s.pairs||null,write:s.write||null}}catch{}
+ try{const s=JSON.parse(localStorage.getItem(practiceStoreKey())||"null");if(s&&typeof s==="object")practiceState={pairs:s.pairs||null,write:s.write||null}}catch{}
 }
 function practiceUnique(pool,count,random=Math.random){
  const keys=new Set(),meanings=new Set(),result=[];
@@ -71,12 +72,13 @@ function writeView(pool){
 }
 function practiceEmpty(){return '<section class="practice-panel"><p class="note">В текущем и предыдущих уроках пока нет слов для практики.</p><button class="text-button" data-section="book">К учебнику</button></section>'}
 function games(){
- practiceLoad();const pool=practicePool();
- return '<div class="game-tabs" role="navigation" aria-label="Практика">'+[["blocks","Блоки"],["pairs","Пары"],["write","Напиши по-немецки"]].map(([id,label])=>'<button type="button" data-game-mode="'+id+'" aria-pressed="'+(gameMode===id)+'" class="'+(gameMode===id?'active':'')+'"' +(id==="write"?' aria-label="Напиши по-немецки"':'')+'>'+(id==="write"?'<span class="game-label-full">'+label+'</span><span class="game-label-short" aria-hidden="true">Напиши</span>':label)+'</button>').join("")+'</div>'+(gameMode==="blocks"?blocks():gameMode==="pairs"?pairsView(pool):writeView(pool));
+ practiceLoad();const pool=gameMode==="songs"?[]:practicePool(),active=practiceSongId?"songs":gameMode;
+ return '<div class="game-tabs'+(practiceSongId?' song-scoped':'')+'" role="navigation" aria-label="Практика">'+[["blocks","Блоки"],["pairs","Пары"],["write","Напиши по-немецки"],["songs","Песни"]].map(([id,label])=>'<button type="button" data-game-mode="'+id+'" aria-pressed="'+(active===id)+'" class="'+(active===id?'active':'')+'"' +(id==="write"?' aria-label="Напиши по-немецки"':'')+'>'+(id==="write"?'<span class="game-label-full">'+label+'</span><span class="game-label-short" aria-hidden="true">Напиши</span>':label)+'</button>').join("")+'</div>'+(practiceSongId?songGameHeader():"")+(gameMode==="songs"?songView():gameMode==="blocks"?blocks():gameMode==="pairs"?pairsView(pool):writeView(pool));
 }
 function practiceRefresh(focus){const panel=document.querySelector('.workspace-content[data-view="blocks"]');if(!panel)return;panel.innerHTML=games();if(focus)panel.querySelector(focus)?.focus({preventScroll:true})}
 function practiceClick(d,button){
- if(d.gameMode&&["blocks","pairs","write"].includes(d.gameMode)){blocksStopDrag();blocksStopKeyboard();gameMode=d.gameMode;practiceRefresh('[data-game-mode="'+gameMode+'"]');window.scrollTo(0,0);return true}
+ if(songClick(d))return true;
+ if(d.gameMode&&["blocks","pairs","write","songs"].includes(d.gameMode)){blocksStopDrag();blocksStopKeyboard();switchPracticeScope("");gameMode=d.gameMode;practiceRefresh('[data-game-mode="'+gameMode+'"]');window.scrollTo(0,0);return true}
  if(gameMode==="pairs"){
   if(d.pairSide&&practiceState.pairs){pairsPick(practiceState.pairs,d.pairSide,d.pairKey);practiceSave();practiceRefresh();return true}
   if(Object.hasOwn(d,"pairsNew")){practiceState.pairs=pairsRound();practiceSave();practiceRefresh(".pair-option");return true}

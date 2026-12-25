@@ -300,6 +300,7 @@ const BLOCKS_LESSON_WORDS={
 };
 // The current textbook lesson is the upper bound for every practice mode.
 function blocksWordPool(maxLesson=state.book.current){
+ if(typeof practiceSongId!=="undefined"&&practiceSongId)return songPool(practiceSongId);
  const byGerman=new Map();
  for(const [lesson,rows] of Object.entries(BLOCKS_LESSON_WORDS)){if(Number(lesson)>maxLesson)continue;for(const [kind,de,ru,ipa,reading] of rows){
   const key=normalizedWord(de),meaning=normalizedWord(ru);if(!key||!meaning)continue;
@@ -311,11 +312,12 @@ function blocksWordPool(maxLesson=state.book.current){
 }
 function blocksCountLabel(count){const last=count%10,teen=count%100>=11&&count%100<=14;return count+" "+(!teen&&last===1?"слово и фраза":!teen&&last>=2&&last<=4?"слова и фразы":"слов и фраз")}
 function blocksLessonLabel(maxLesson=state.book.current){
+ if(typeof practiceSongId!=="undefined"&&practiceSongId)return songById(practiceSongId)?.title||"Песня";
  const lessons=Object.keys(BLOCKS_LESSON_WORDS).map(Number).filter(n=>n<=maxLesson).sort((a,b)=>a-b);
  return lessons.length===1?"Урок "+lessons[0]:"Уроки "+lessons.join(", ");
 }
 const BLOCKS_EQUIVALENT=[["momentan","jetzt"],["tschüs","auf wiedersehen"],["wie geht’s","wie geht es ihnen"],["hundert","einhundert"],["der geschäftsmann","die geschäftsfrau"],["der journalist","die journalistin"],["der polizist","die polizistin"],["der verkäufer","die verkäuferin"],["der lehrer","die lehrerin"],["die uhr","die uhren"]];
-function blocksSimilar(a,b){return a.key!==b.key&&BLOCKS_EQUIVALENT.some(group=>group.includes(a.key)&&group.includes(b.key))}
+function blocksSimilar(a,b){return a.key!==b.key&&((a.family&&b.family&&a.family===b.family)||BLOCKS_EQUIVALENT.some(group=>group.includes(a.key)&&group.includes(b.key)))}
 function blocksChoices(pool,word,random=Math.random){
  const used=new Set(word.meanings),out=[];
  const others=pool.filter(x=>x.key!==word.key&&!blocksSimilar(x,word));
@@ -397,13 +399,14 @@ function blocksValidGame(g){
  (g.question===null||blocksValidQuestion(g.question))&&Array.isArray(g.used)&&g.used.every(x=>typeof x==="string");
 }
 let blocksGame=null,blocksBest=0,blocksLoaded=false,blocksFocusCell=0;
+function blocksStoreKey(){return BLOCKS_STORE+(typeof practiceSongId!=="undefined"&&practiceSongId?"-song-"+practiceSongId:"")}
 function blocksLoad(){
  if(blocksLoaded)return;blocksLoaded=true;
- try{const data=JSON.parse(localStorage.getItem(BLOCKS_STORE)||"null");if(data){if(Number.isSafeInteger(data.best)&&data.best>=0)blocksBest=data.best;if(blocksValidGame(data.game)){blocksGame=data.game;blocksGame.selected=null}}}catch{}
+ try{const data=JSON.parse(localStorage.getItem(blocksStoreKey())||"null");if(data){if(Number.isSafeInteger(data.best)&&data.best>=0)blocksBest=data.best;if(blocksValidGame(data.game)){blocksGame=data.game;blocksGame.selected=null}}}catch{}
 }
 function blocksSave(){
  if(blocksGame)blocksBest=Math.max(blocksBest,blocksGame.score);
- try{localStorage.setItem(BLOCKS_STORE,JSON.stringify({best:blocksBest,game:blocksGame}))}catch{}
+ try{localStorage.setItem(blocksStoreKey(),JSON.stringify({best:blocksBest,game:blocksGame}))}catch{}
 }
 function blocksEnsure(pool){
  blocksLoad();
