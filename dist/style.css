@@ -1062,3 +1062,22 @@ dialog:has(.settings-layout){width:min(790px,calc(100vw - 32px));max-width:none;
  .writing-actions{margin-top:7px}
 }
 @media(min-width:900px) and (max-height:680px){.blocks-header h2,.practice-heading h2,.blocks-empty h2{font-size:31px}}
+
+/* Admission: one compact shortcut in the textbook, full checklist in a dialog. */
+.admission-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:8px 0 12px;margin:0 0 16px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;color:var(--ink)}
+.admission-summary>span:first-child{min-width:0;display:grid;gap:3px}
+.admission-title{font-size:13px;color:var(--muted)}
+.admission-next{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.admission-arrow{color:var(--muted);font-size:22px;flex:none}
+.admission-summary:hover .admission-next{color:var(--accent)}
+.admission-subtitle{font-size:14px;color:var(--muted);margin:0 0 18px}
+.admission-progress{font-size:13px;color:var(--muted);padding:0 0 10px;border-bottom:1px solid var(--line)}
+.admission-progress strong{font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums}
+.admission-item{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.admission-item input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--accent)}
+.admission-item>span{display:grid;gap:3px;min-width:0}
+.admission-date,.admission-item small{font-size:12px;color:var(--muted)}
+.admission-task{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.admission-item:has(input:checked) .admission-task{color:var(--muted);text-decoration:line-through}
+.admission-note{font-size:12px;line-height:1.5;margin-top:16px}
+@media(max-width:899px){.admission-summary{min-height:48px;margin-bottom:12px;padding:6px 0 9px}.admission-next{font-size:14px}.admission-item{min-height:48px}}
