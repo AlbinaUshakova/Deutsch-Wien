@@ -913,7 +913,7 @@ dialog:has(.settings-layout){width:min(790px,calc(100vw - 32px));max-width:none;
 .writing-key-row .keyboard-shift,.writing-key-row .keyboard-delete{flex:1.25;color:var(--accent)}
 .writing-key-row .keyboard-shift.active{background:var(--accent-soft);border-color:var(--accent)}
 .writing-key-row .keyboard-space{flex:3;font-size:13px;color:var(--muted)}
-.writing-symbols button:not(.keyboard-space){font-size:15px}
+.writing-space-row .keyboard-space{flex:0 1 68%;min-height:44px;font-size:14px}
 #write-answer[readonly]{cursor:text}
 @media(max-width:600px){
  .writing-keys{gap:4px}

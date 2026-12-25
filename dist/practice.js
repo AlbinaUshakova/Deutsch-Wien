@@ -43,7 +43,7 @@ function pairsView(pool){
 }
 function writeRound(pool=practicePool(),random=Math.random){return {keys:practiceUnique(pool,10,random).map(w=>w.key),index:0,correct:0,draft:"",result:null,feedback:""}}
 function writeValid(g,map){return g&&Array.isArray(g.keys)&&g.keys.length>0&&g.keys.length<=10&&new Set(g.keys).size===g.keys.length&&g.keys.every(k=>map.has(k))&&Number.isInteger(g.index)&&g.index>=0&&g.index<=g.keys.length&&Number.isInteger(g.correct)&&g.correct>=0&&g.correct<=g.keys.length&&typeof g.draft==="string"&&[null,"correct","revealed"].includes(g.result)}
-function practiceSpelling(v){return String(v||"").normalize("NFC").trim().replace(/[’‘]/g,"'").replace(/[\s….,!?]+$/g,"").replace(/\s+/g," ")}
+function practiceSpelling(v){return String(v||"").normalize("NFC").replace(/[\p{P}\p{S}]/gu,"").replace(/\s+/g," ").trim()}
 function writeCheck(g,pool,input){
  const w=pool.find(w=>w.key===g.keys[g.index]);if(!w||g.result)return false;
  const answer=practiceSpelling(input);g.draft=String(input).slice(0,350);if(!answer){g.feedback="Набери перевод на клавиатуре.";return false}
@@ -57,7 +57,7 @@ function writeKeyboard(){
  const rows=["qwertzuiopü","asdfghjklöä","yxcvbnmß"];
  const key=c=>{const value=writeShift&&c!=="ß"?c.toLocaleUpperCase("de"):c;return '<button type="button" data-write-char="'+escapeAttr(value)+'">'+escapeAttr(value)+'</button>'};
  return rows.map((r,i)=>'<div class="writing-key-row">'+(i===2?'<button type="button" class="keyboard-shift'+(writeShift?' active':'')+'" data-write-key="shift" aria-label="Заглавная буква" aria-pressed="'+writeShift+'">⇧</button>':'')+[...r].map(key).join("")+(i===2?'<button type="button" class="keyboard-delete" data-write-key="delete" aria-label="Удалить символ">⌫</button>':'')+'</div>').join("")+
- '<div class="writing-key-row writing-symbols">'+["'", "-", ",", ".", "?", "!", "…"].map(key).join("")+'<button type="button" class="keyboard-space" data-write-key="space">Пробел</button></div>';
+ '<div class="writing-key-row writing-space-row"><button type="button" class="keyboard-space" data-write-key="space">Пробел</button></div>';
 }
 function writeView(pool){
  const map=new Map(pool.map(w=>[w.key,w]));if(!writeValid(practiceState.write,map)){practiceState.write=writeRound(pool);practiceSave()}
