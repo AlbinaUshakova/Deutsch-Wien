@@ -72,7 +72,7 @@ function writeView(pool){
 function practiceEmpty(){return '<section class="practice-panel"><p class="note">В текущем и предыдущих уроках пока нет слов для практики.</p><button class="text-button" data-section="book">К учебнику</button></section>'}
 function games(){
  practiceLoad();const pool=practicePool();
- return '<div class="game-tabs" role="navigation" aria-label="Практика">'+[["blocks","Блоки"],["pairs","Пары"],["write","Напиши по-немецки"]].map(([id,label])=>'<button type="button" data-game-mode="'+id+'" aria-pressed="'+(gameMode===id)+'" class="'+(gameMode===id?'active':'')+'">'+label+'</button>').join("")+'</div>'+(gameMode==="blocks"?blocks():gameMode==="pairs"?pairsView(pool):writeView(pool));
+ return '<div class="game-tabs" role="navigation" aria-label="Практика">'+[["blocks","Блоки"],["pairs","Пары"],["write","Напиши по-немецки"]].map(([id,label])=>'<button type="button" data-game-mode="'+id+'" aria-pressed="'+(gameMode===id)+'" class="'+(gameMode===id?'active':'')+'"' +(id==="write"?' aria-label="Напиши по-немецки"':'')+'>'+(id==="write"?'<span class="game-label-full">'+label+'</span><span class="game-label-short" aria-hidden="true">Напиши</span>':label)+'</button>').join("")+'</div>'+(gameMode==="blocks"?blocks():gameMode==="pairs"?pairsView(pool):writeView(pool));
 }
 function practiceRefresh(focus){const panel=document.querySelector('.workspace-content[data-view="blocks"]');if(!panel)return;panel.innerHTML=games();if(focus)panel.querySelector(focus)?.focus({preventScroll:true})}
 function practiceClick(d,button){

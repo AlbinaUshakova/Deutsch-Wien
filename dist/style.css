@@ -1213,3 +1213,13 @@ dialog:has(.settings-layout){width:min(790px,calc(100vw - 32px));max-width:none;
  .alphabet-hint{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 }
 @media(max-width:359px){.shell{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}.section-tabs button{font-size:12px}.topic-filter-mobile{font-size:12px}.head-actions .alphabet-link{padding-inline:3px}}
+/* Very small screens: keep the entire board reachable with the tray above it. */
+.game-label-short{display:none}
+@media(max-width:359px){
+ .game-tabs button:last-child{flex:1}
+ .game-tabs .game-label-full{display:none}
+ .game-tabs .game-label-short{display:inline}
+}
+@media(max-width:599px) and (max-height:740px){
+ .blocks-panel[data-phase="place"] .blocks-play,.blocks-panel[data-phase="over"] .blocks-play{max-width:min(100%,390px,max(210px,calc(100dvh - 340px)))}
+}
