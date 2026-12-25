@@ -77,7 +77,7 @@ function games(){
 }
 function practiceRefresh(focus){const panel=document.querySelector('.workspace-content[data-view="blocks"]');if(!panel)return;panel.innerHTML=games();if(focus)panel.querySelector(focus)?.focus({preventScroll:true})}
 function practiceClick(d,button){
- if(songClick(d))return true;
+ if(songClick(d,button))return true;
  if(d.gameMode&&["blocks","pairs","write","songs"].includes(d.gameMode)){blocksStopDrag();blocksStopKeyboard();switchPracticeScope("");gameMode=d.gameMode;practiceRefresh('[data-game-mode="'+gameMode+'"]');window.scrollTo(0,0);return true}
  if(gameMode==="pairs"){
   if(d.pairSide&&practiceState.pairs){pairsPick(practiceState.pairs,d.pairSide,d.pairKey);practiceSave();practiceRefresh();return true}

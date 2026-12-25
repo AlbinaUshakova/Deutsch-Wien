@@ -30,7 +30,7 @@ function admissionDialog(){
  const done=state.admission;
  openDialog("Поступление 2027",'<section class="admission-plan"><p class="admission-subtitle">Вена · Зимний семестр 2027/28</p><div class="between admission-progress"><span>Выполнено</span><strong id="admission-count">'+ADMISSION_PLAN.filter(([id])=>done[id]).length+' / '+ADMISSION_PLAN.length+'</strong></div><div class="admission-list">'+ADMISSION_PLAN.map(([id,date,title,end,provisional])=>'<label class="admission-item"><input type="checkbox" data-admission-done="'+id+'" '+(done[id]?'checked':'')+'><span><span class="admission-date">'+escapeAttr(date)+'</span><span class="admission-task">'+escapeAttr(title)+'</span>'+(provisional?'<small>Предварительно</small>':'')+'</span></label>').join("")+'</div><p class="minor admission-note">Сроки подачи уточнить по специальности.</p></section>');
 }
-const blank=()=>({version:1,topics:{},logs:[],vocab:{},translations:{},genders:{},sources:{},extraWords:{},skills:{},checkpoints:{},examScores:{},admission:{},songMarks:{},book:{current:0,lessons:{}},timer:null});
+const blank=()=>({version:1,topics:{},logs:[],vocab:{},translations:{},genders:{},sources:{},extraWords:{},skills:{},checkpoints:{},examScores:{},admission:{},songMarks:{},songOrder:{},book:{current:0,lessons:{}},timer:null});
 const dateKey=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
 const dateFrom=s=>new Date(s+"T12:00:00");
 const formatDate=s=>dateFrom(s).toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
@@ -154,7 +154,7 @@ function normalize(v){
  book.lessons[key]=item;}
  const t=v.timer;const timer=t&&["A1","A2"].includes(t.level)&&Number.isFinite(t.elapsed)&&t.elapsed>=0&&(t.runningSince===null||Number.isFinite(t.runningSince))?{level:t.level,elapsed:t.elapsed,runningSince:t.runningSince,days:normalizeTimerDays(t.days,t.elapsed)}:null;
  const admission={};for(const [id] of ADMISSION_PLAN)if(v.admission?.[id]===true)admission[id]=true;
- return {version:1,topics,logs,vocab,translations,genders,sources,extraWords,skills,checkpoints,examScores,admission,songMarks:normalizeSongMarks(v.songMarks),book,timer};
+ return {version:1,topics,logs,vocab,translations,genders,sources,extraWords,skills,checkpoints,examScores,admission,songMarks:normalizeSongMarks(v.songMarks),songOrder:normalizeSongOrder(v.songOrder),book,timer};
 }
 const BACKUP_KEY=KEY+"-last-good", RECOVERY_KEY=KEY+"-recovery";
 let reviewIndex=null,activeReviewKeys=null;
