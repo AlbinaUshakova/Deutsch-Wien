@@ -1,5 +1,5 @@
 "use strict";
-// Original word-and-grid game. The question pool follows completed textbook vocabulary tasks.
+// Original word-and-grid game. Practice exclusively the user-selected textbook lessons.
 const BLOCKS_SIZE=8, BLOCKS_POINTS=10, BLOCKS_STORE="deutsch-wien-blocks-v1";
 const BLOCKS_SHAPES=[
  [[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],
@@ -10,38 +10,133 @@ const BLOCKS_SHAPES=[
  [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]]
 ];
 function blocksShuffle(a,random=Math.random){const out=[...a];for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
+// User-supplied Listvin vocabulary, arranged by lesson. Only this explicit
+// list supplies questions and answers in Blocks; study/exam data is separate.
+// To add a lesson, append its numbered list here.
+const BLOCKS_VOCAB_VERSION="listvin-user-lesson1-v1";
+const BLOCKS_LESSON_WORDS={
+ 1:[
+  ["greeting","Guten Tag!","добрый день!","ˈɡuːtən taːk","гу́тэн так"],
+  ["greeting","Guten Morgen!","доброе утро!","ˈɡuːtən ˈmɔʁɡn̩","гу́тэн мо́ргэн"],
+  ["greeting","Guten Abend!","добрый вечер!","ˈɡuːtən ˈaːbənt","гу́тэн а́бэнт"],
+  ["greeting","Hallo!","привет!","haˈloː","халло́"],
+  ["greeting","Auf Wiedersehen!","до свидания!","aʊ̯f ˈviːdɐˌzeːən","ауф ви́дэрзеэн"],
+  ["greeting","Tschüs!","пока!","tʃyːs","чюс"],
+  ["greeting","Gute Nacht!","спокойной ночи!","ˈɡuːtə naxt","гу́тэ нахт"],
+  ["greeting","Entschuldigung!","Извините!","ɛntˈʃʊldɪɡʊŋ","энтшу́льдигунг"],
+  ["greeting","bitte","пожалуйста","ˈbɪtə","би́тэ"],
+  ["greeting","danke","спасибо","ˈdaŋkə","да́нкэ"],
+  ["greeting","Wie bitte?","что, простите? что Вы сказали? / что ты сказал?","viː ˈbɪtə","ви би́тэ"],
+  ["greeting","sehr angenehm","очень приятно","zeːɐ̯ ˈanɡəˌneːm","зэр а́нгэнэм"],
+  ["verb","heißen","зваться, называться","ˈhaɪ̯sn̩","ха́йсэн"],
+  ["verb","arbeiten","работать","ˈaʁbaɪ̯tn̩","а́рбайтэн"],
+  ["intro","bei","у, при, в","baɪ̯","бай"],
+  ["verb","leben","жить","ˈleːbn̩","ле́бэн"],
+  ["adjective","ledig","холостой, незамужняя","ˈleːdɪç","ле́дихь"],
+  ["intro","aber","но","ˈaːbɐ","а́ба"],
+  ["noun","der Freund","друг","deːɐ̯ fʁɔʏ̯nt","дэр фройнт"],
+  ["noun","die Freundin","подруга","diː ˈfʁɔʏ̯ndɪn","ди фро́йндин"],
+  ["noun","der Student","студент","deːɐ̯ ʃtuˈdɛnt","дэр штудэ́нт"],
+  ["noun","die Studentin","студентка","diː ʃtuˈdɛntɪn","ди штудэ́нтин"],
+  ["intro","Ich komme aus …","Я (родом) из …","ɪç ˈkɔmə aʊ̯s","ихь ко́мэ аус …"],
+  ["noun","der Schlosser","слесарь","deːɐ̯ ˈʃlɔsɐ","дэр шло́са"],
+  ["adjective","verheiratet","женатый / замужняя","fɛɐ̯ˈhaɪ̯ʁaːtət","фэрха́йратэт"],
+  ["pronoun","mein","мой","maɪ̯n","майн"],
+  ["pronoun","meine","моя","ˈmaɪ̯nə","ма́йнэ"],
+  ["noun","der Lehrer","учитель","deːɐ̯ ˈleːʁɐ","дэр ле́ра"],
+  ["noun","die Lehrerin","учительница","diː ˈleːʁəʁɪn","ди ле́рэрин"],
+  ["intro","Ich bin … Jahre alt","мне … лет","ɪç bɪn ˈjaːʁə alt","ихь бин … я́рэ альт"],
+  ["noun","der Schüler","ученик","deːɐ̯ ˈʃyːlɐ","дэр шю́ла"],
+  ["noun","die Schülerin","ученица","diː ˈʃyːləʁɪn","ди шю́лэрин"],
+  ["intro","momentan","в настоящее время","momɛnˈtaːn","момэнта́н"],
+  ["noun","die Hausfrau","домохозяйка","diː ˈhaʊ̯sˌfʁaʊ̯","ди ха́усфрау"],
+  ["noun","das Kind","ребенок","das kɪnt","дас кинт"],
+  ["adjective","geschieden","разведенный","ɡəˈʃiːdn̩","гэши́дэн"],
+  ["pronoun","ich","я","ɪç","ихь"],
+  ["pronoun","du","ты","duː","ду"],
+  ["pronoun","er","он","eːɐ̯","эр"],
+  ["pronoun","sie","она / они","ziː","зи"],
+  ["pronoun","es","оно","ɛs","эс"],
+  ["pronoun","wir","мы","viːɐ̯","вир"],
+  ["pronoun","ihr","вы","iːɐ̯","ир"],
+  ["verb","sein","быть","zaɪ̯n","зайн"],
+  ["number","null","ноль (0)","nʊl","нуль"],
+  ["number","eins","один (1)","aɪ̯ns","айнс"],
+  ["number","zwei","два (2)","tsvaɪ̯","цвай"],
+  ["number","drei","три (3)","dʁaɪ̯","драй"],
+  ["number","vier","четыре (4)","fiːɐ̯","фир"],
+  ["number","fünf","пять (5)","fʏnf","фюнф"],
+  ["number","sechs","шесть (6)","zɛks","зэкс"],
+  ["number","sieben","семь (7)","ˈziːbn̩","зи́бэн"],
+  ["number","acht","восемь (8)","axt","ахт"],
+  ["number","neun","девять (9)","nɔʏ̯n","нойн"],
+  ["verb","fragen","спрашивать","ˈfʁaːɡn̩","фра́гэн"],
+  ["verb","beginnen","начинать","bəˈɡɪnən","бэги́нэн"],
+  ["verb","suchen","искать","ˈzuːxn̩","зу́хэн"],
+  ["verb","gehen","идти","ˈɡeːən","ге́эн"],
+  ["verb","stehen","стоять","ˈʃteːən","ште́эн"],
+  ["verb","kommen","приходить","ˈkɔmən","ко́мэн"],
+  ["verb","schreiben","писать","ˈʃʁaɪ̯bn̩","шра́йбэн"],
+  ["verb","kaufen","покупать","ˈkaʊ̯fn̩","ка́уфэн"],
+  ["verb","sagen","говорить","ˈzaːɡn̩","за́гэн"],
+  ["verb","trinken","пить","ˈtʁɪŋkn̩","три́нкэн"],
+  ["verb","hören","слушать","ˈhøːʁən","хё́рэн"],
+  ["verb","spielen","играть","ˈʃpiːlən","шпи́лэн"],
+  ["verb","singen","петь","ˈzɪŋən","зи́нгэн"],
+  ["verb","kochen","готовить","ˈkɔxn̩","ко́хэн"],
+  ["verb","schwimmen","плавать","ˈʃvɪmən","шви́мэн"],
+  ["verb","lernen","учить","ˈlɛʁnən","ле́рнэн"],
+  ["verb","verstehen","понимать","fɛɐ̯ˈʃteːən","фэрште́эн"],
+  ["activity","an der Uni studieren","учиться в университете","an deːɐ̯ ˈuːni ʃtuˈdiːʁən","ан дэр у́ни штуди́рэн"],
+  ["adjective","schlank","стройный","ʃlaŋk","шланк"],
+  ["adjective","sportlich","спортивный","ˈʃpɔʁtlɪç","шпо́ртлихь"],
+  ["adjective","freundlich","дружелюбный","ˈfʁɔʏ̯ntlɪç","фро́йнтлихь"],
+  ["activity","Deutsch sprechen","говорить по-немецки","dɔʏ̯tʃ ˈʃpʁɛçn̩","дойч шпрэ́хьэн"],
+  ["activity","Englisch sprechen","говорить по-английски","ˈɛŋlɪʃ ˈʃpʁɛçn̩","э́нглиш шпрэ́хьэн"],
+  ["intro","natürlich","конечно","naˈtyːɐ̯lɪç","натю́рлихь"],
+  ["intro","jetzt","сейчас","jɛtst","йэтст"],
+  ["intro","zweimal pro Woche","дважды в неделю","ˈtsvaɪ̯maːl pʁoː ˈvɔxə","цва́ймаль про во́хэ"],
+  ["verb","besuchen","посещать","bəˈzuːxn̩","бэзу́хэн"],
+  ["activity","einen Spanischkurs besuchen","ходить на курсы испанского языка","ˈaɪ̯nən ˈʃpaːnɪʃˌkʊʁs bəˈzuːxn̩","а́йнэн шпа́нишкурс бэзу́хэн"],
+  ["intro","noch","еще","nɔx","нох"],
+  ["intro","in der Freizeit","в свободное время","ɪn deːɐ̯ ˈfʁaɪ̯ˌtsaɪ̯t","ин дэр фра́йцайт"],
+  ["activity","ins Kino gehen","ходить в кино","ɪns ˈkiːno ˈɡeːən","инс ки́но ге́эн"],
+  ["activity","ins Café gehen","ходить в кафе","ɪns kaˈfeː ˈɡeːən","инс кафэ́ ге́эн"],
+  ["activity","Klavier spielen","играть на пианино","klaˈviːɐ̯ ˈʃpiːlən","клави́р шпи́лэн"],
+  ["activity","Gitarre spielen","играть на гитаре","ɡiˈtaʁə ˈʃpiːlən","гита́рэ шпи́лэн"],
+  ["activity","Tennis spielen","играть в теннис","ˈtɛnɪs ˈʃpiːlən","тэ́нис шпи́лэн"],
+  ["activity","Fußball spielen","играть в футбол","ˈfuːsˌbal ˈʃpiːlən","фу́сбаль шпи́лэн"],
+  ["activity","Sport machen","заниматься спортом","ʃpɔʁt ˈmaxn̩","шпорт ма́хэн"],
+  ["intro","sehr","очень","zeːɐ̯","зэр"],
+  ["activity","am Computer sitzen","сидеть за компьютером","am kɔmˈpjuːtɐ ˈzɪtsn̩","ам компью́та зи́цэн"],
+  ["activity","im Internet surfen","«сидеть» в интернете","ɪm ˈɪntɐˌnɛt ˈsœːɐ̯fn̩","им и́нтанэт сё́рфэн"]
+ ]
+};
 function blocksWordPool(){
  const byGerman=new Map();
- function add(de,ru,kind){
-  de=String(de||"").trim();ru=String(ru||"").trim();if(!de||!ru||!/[a-zäöüß]/i.test(de))return;
-  const key=normalizedWord(de),meaning=normalizedWord(ru);if(!key||!meaning)return;
-  let item=byGerman.get(key);
-  if(!item){item={key,de,ru,kind,meanings:[]};byGerman.set(key,item)}
-  if(!item.meanings.includes(meaning))item.meanings.push(meaning);
- }
- for(const [key,refs] of Object.entries(BOOK_WORD_REFS)){
-  // Do not add a whole thematic list simply because the lesson started.
-  if(!mappedWord(key)||!refs.some(([n,i])=>taskDone(n,"words-"+i)))continue;
-  const article=articleText(key),de=translationFor(key);
-  add(article?article+" "+de:de,russianWord(key),key.split("-")[2]);
- }
- for(const [id,list] of Object.entries(state.extraWords)){
-  if(!/^lesson-(?:[0-9]|[12][0-9]|3[0-2])$/.test(id))continue;
-  // Words entered by the learner in a textbook lesson are available for practice,
-  // without falsely marking them mastered in the study tracker.
-  for(const item of list)add(item.de,item.ru,"0");
+ for(const [lesson,rows] of Object.entries(BLOCKS_LESSON_WORDS))for(const [kind,de,ru,ipa,reading] of rows){
+  const key=normalizedWord(de),meaning=normalizedWord(ru);if(!key||!meaning)continue;
+  const existing=byGerman.get(key);
+  if(existing){if(!existing.meanings.includes(meaning)){existing.meanings.push(meaning);existing.ru+=" / "+ru}continue}
+  byGerman.set(key,{key,de,ru,ipa,reading,kind,lesson:Number(lesson),meanings:[meaning]});
  }
  return [...byGerman.values()];
 }
+function blocksLessonLabel(){
+ const lessons=Object.keys(BLOCKS_LESSON_WORDS).map(Number).sort((a,b)=>a-b);
+ return lessons.length===1?"Урок "+lessons[0]:"Уроки "+lessons.join(", ");
+}
+const BLOCKS_EQUIVALENT=[["momentan","jetzt"],["tschüs","auf wiedersehen"]];
+function blocksSimilar(a,b){return a.key!==b.key&&BLOCKS_EQUIVALENT.some(group=>group.includes(a.key)&&group.includes(b.key))}
 function blocksChoices(pool,word,random=Math.random){
  const used=new Set(word.meanings),out=[];
- const others=pool.filter(x=>x.key!==word.key);
+ const others=pool.filter(x=>x.key!==word.key&&!blocksSimilar(x,word));
  const candidates=[...blocksShuffle(others.filter(x=>x.kind===word.kind),random),...blocksShuffle(others.filter(x=>x.kind!==word.kind),random)];
  for(const x of candidates){const meaning=normalizedWord(x.ru);if(used.has(meaning))continue;used.add(meaning);out.push(x.ru);if(out.length===3)break}
  if(out.length!==3)return null;
  return blocksShuffle([word.ru,...out],random);
 }
-function blocksEligible(pool){return pool.filter(w=>{const options=new Set(pool.filter(x=>x.key!==w.key&&!w.meanings.includes(normalizedWord(x.ru))).map(x=>normalizedWord(x.ru)));return options.size>=3})}
+function blocksEligible(pool){return pool.filter(w=>{const options=new Set(pool.filter(x=>x.key!==w.key&&!blocksSimilar(x,w)&&!w.meanings.includes(normalizedWord(x.ru))).map(x=>normalizedWord(x.ru)));return options.size>=3})}
 function blocksQuestion(g,pool,random=Math.random){
  const eligible=blocksEligible(pool);if(!eligible.length)return null;
  let choices=eligible.filter(w=>!g.used.includes(w.key));
@@ -51,7 +146,7 @@ function blocksQuestion(g,pool,random=Math.random){
  g.used.push(word.key);
  return {key:word.key,de:word.de,ru:word.ru,options,correct:options.indexOf(word.ru),wrong:[]};
 }
-function blocksNewGame(){return {board:Array(BLOCKS_SIZE*BLOCKS_SIZE).fill(0),score:0,phase:"quiz",pieces:[null,null,null],selected:null,question:null,used:[],answered:0,lines:0,gain:0}}
+function blocksNewGame(){return {bank:BLOCKS_VOCAB_VERSION,board:Array(BLOCKS_SIZE*BLOCKS_SIZE).fill(0),score:0,phase:"quiz",pieces:[null,null,null],selected:null,question:null,used:[],answered:0,lines:0,gain:0}}
 function blocksCells(shape,r,c){
  if(!BLOCKS_SHAPES[shape]||!Number.isInteger(r)||!Number.isInteger(c))return null;
  const cells=BLOCKS_SHAPES[shape].map(([dy,dx])=>[r+dy,c+dx]);
@@ -115,6 +210,10 @@ function blocksEnsure(pool){
  if(!blocksEligible(pool).length)return;
  if(!blocksGame)blocksGame=blocksNewGame();
  const g=blocksGame;
+ if(g.bank!==BLOCKS_VOCAB_VERSION){
+  // Keep the grid, points and record, but discard the former vocabulary.
+  g.bank=BLOCKS_VOCAB_VERSION;g.used=[];g.question=null;blocksSave();
+ }
  if(g.phase==="quiz"){
   const word=pool.find(w=>w.key===g.question?.key);
   const allMeanings=new Set(pool.map(w=>normalizedWord(w.ru)));
@@ -138,78 +237,22 @@ function blocksTray(g){
  return '<div class="blocks-piece-slot"><button type="button" class="blocks-piece'+(!fits?' unavailable':'')+'" data-block-piece="'+i+'" '+(available?'':'disabled')+' aria-label="Фигура '+(i+1)+(fits?', для клавиатуры: Enter — взять, стрелки — переместить, Enter — поставить':', нет свободного места')+'">'+blocksMini(shape,i+1)+'</button></div>'
  }).join("")+'</div>';
 }
-// Approximate Russian reading of the curated textbook practice vocabulary.
-const BLOCKS_RU_READINGS={"Guten Tag!":"гу́тэн так","Guten Morgen!":"гу́тэн мо́ргэн","Guten Abend!":"гу́тэн а́бэнт","Hallo!":"халло́","Auf Wiedersehen!":"ауф ви́дэрзеэн","Gute Nacht!":"гу́тэ нахт","Bitte!":"би́тэ","Danke!":"да́нкэ","der Freund":"дэр фройнт","der Student":"дэр штудэ́нт","der Lehrer":"дэр ле́ра","der Schüler":"дэр шю́ла","das Kind":"дас кинт","Wie geht's?":"ви гейтс","Woher kommen Sie?":"вохэ́р ко́мэн зи","der Arzt":"дэр артст","der Fahrer":"дэр фа́ра","der Ingenieur":"дэр инжэньё́р","der Koch":"дэр кох","der Brief":"дэр бриф","der Computer":"дэр компью́та","der Koffer":"дэр ко́фа","der Schlüssel":"дэр шлю́сэль","der Schrank":"дэр шранк","der Stuhl":"дэр штуль","der Tisch":"дэр тиш","das Auto":"дас а́уто","das Bett":"дас бэт","das Buch":"дас бух","das Fenster":"дас фэ́нста","das Haus":"дас хаус","das Sofa":"дас зо́фа","das Zimmer":"дас ци́ма","die Karte":"ди ка́ртэ","die Lampe":"ди ла́мпэ","eine Wohnung mieten":"а́йнэ во́нунг ми́тэн","der Apfel":"дэр а́пфэль","der Fisch":"дэр фиш","der Kaffee":"дэр кафэ́","der Käse":"дэр кэ́зэ","der Salat":"дэр зала́т","der Tee":"дэр тэ","der Zucker":"дэр цу́ка","das Brot":"дас брот","das Ei":"дас ай","das Fleisch":"дас флайш","die Banane":"ди бана́нэ","die Butter":"ди бу́та","die Gurke":"ди гу́ркэ","die Kartoffel":"ди карто́фэль","die Milch":"ди мильхь","das Geld":"дас гэльт","das Hemd":"дас хэмт","das Kleid":"дас клайт","das T-Shirt":"дас ти́-шёрт","die Hose":"ди хо́зэ","die Jacke":"ди я́кэ","der Bart":"дэр барт","der Kopf":"дэр копф","der Mund":"дэр мунт","der Schnurrbart":"дэр шну́рбарт","das Auge":"дас а́угэ","das Gesicht":"дас гэзи́хьт","das Ohr":"дас ор","die Nase":"ди на́зэ","der Bruder":"дэр бру́да","der Großvater":"дэр гро́сфата","der Onkel":"дэр о́нкэль","der Sohn":"дэр зон","die Familie":"ди фами́лиэ","die Großmutter":"ди гро́смута","die Schwester":"ди швэ́ста","die Tante":"ди та́нтэ","die Tochter":"ди то́хта","der Fehler":"дэр фэ́ла","die Antwort":"ди а́нтворт","die Aufgabe":"ди а́уфгабэ","die Frage":"ди фра́гэ","die Fremdsprache":"ди фрэ́мтшпрахэ","die Grammatik":"ди грама́тик","die Note":"ди но́тэ","die Pause":"ди па́узэ","die Prüfung":"ди прю́фунг","die Regel":"ди ре́гэль","die Sprache":"ди шпра́хэ","die Übung":"ди ю́бунг","das Beispiel":"дас ба́йшпиль","das Heft":"дас хэфт","das Thema":"дас тэ́ма","das Wörterbuch":"дас вё́рта́бух","der Hunger":"дэр ху́нга","der Kellner":"дэр кэ́льна","die Rechnung":"ди рэ́хьнунг","die Speisekarte":"ди шпа́йзэкарте","das Getränk":"дас гэтрэ́нк","Stimmt so.":"штимт зо","der Bahnhof":"дэр ба́нхоф","der Flughafen":"дэр флу́кхафэн","der Markt":"дэр маркт","der Park":"дэр парк","der Platz":"дэр плац","die Apotheke":"ди апотэ́кэ","die Bank":"ди банк","die Haltestelle":"ди ха́льтэштэлэ","die Post":"ди пост","die Stadt":"ди штат","die Straße":"ди штра́сэ","das Café":"дас кафэ́","das Hotel":"дас хотэ́ль","das Kino":"дас ки́но","das Krankenhaus":"дас кра́нкэнхаус","das Museum":"дас музе́ум","das Theater":"дас тэа́та","der Bus":"дэр бус","der Zug":"дэр цук","die Straßenbahn":"ди штра́сэнбан","die U-Bahn":"ди у́-бан","das Fahrrad":"дас фа́рат","das Taxi":"дас та́кси","die Brücke":"ди брю́кэ","die Ecke":"ди э́кэ","die Kreuzung":"ди кро́йцунг","die Linie":"ди ли́ниэ","die Richtung":"ди ри́хьтунг","das Ticket":"дас ти́кэт","Bis bald!":"бис бальт","der Montag":"дэр мо́нтак","der Dienstag":"дэр ди́нстак","der Mittwoch":"дэр ми́твох","der Donnerstag":"дэр до́нэрстак","der Freitag":"дэр фра́йтак","der Samstag":"дэр за́мстак","der Sonntag":"дэр зо́нтак","die Zähne putzen":"ди цэ́нэ пу́цэн","zu Fuß gehen":"цу фус ге́эн","die Freizeit":"ди фра́йцайт","das Treffen":"дас трэ́фэн","Bis morgen!":"бис мо́ргэн","Alles Gute!":"а́лэс гу́тэ","Sehr geehrte Damen und Herren,":"зэр гээ́ртэ да́мэн унт хэ́рэн","die Geduld":"ди гэду́льт","der Arm":"дэр арм","der Bauch":"дэр баух","der Finger":"дэр фи́нга","der Fuß":"дэр фус","der Hals":"дэр хальс","der Rücken":"дэр рю́кэн","der Zahn":"дэр цан","die Hand":"ди хант","das Bein":"дас байн","der Husten":"дэр ху́стэн","der Schnupfen":"дэр шну́пфэн","das Fieber":"дас фи́ба","der Himmel":"дэр хи́мэль","der Morgen":"дэр мо́ргэн","der Nebel":"дэр не́бэль","der Regen":"дэр ре́гэн","der Schnee":"дэр шне","die Hitze":"ди хи́цэ","die Kälte":"ди кэ́льтэ","die Sonne":"ди зо́нэ","das Gewitter":"дас гэви́та","es regnet":"эс рэ́гнэт","das Glück":"дас глюк","der Geburtstag":"дэр гэбу́ртстак","den Tisch decken":"дэн тиш дэ́кэн","der Erfolg":"дэр эрфо́льк","das Gepäck":"дас гэпэ́к","der Verkäufer":"дэр фэрко́йфа","der Strom":"дэр штром"};
-const BLOCKS_IPA_FIXES={"Hallo!":"haˈloː","Danke!":"ˈdaŋkə","der Freund":"deːɐ̯ fʁɔʏ̯nt","das Café":"das kaˈfeː","der Kaffee":"deːɐ̯ kaˈfeː","der Salat":"deːɐ̯ zaˈlaːt","die Apotheke":"diː apoˈteːkə","die Fremdsprache":"diː ˈfʁɛmtˌʃpʁaːxə","die Haltestelle":"diː ˈhaltəˌʃtɛlə","die Aufgabe":"diː ˈaʊ̯fˌɡaːbə","die Pause":"diː ˈpaʊ̯zə","das Kleid":"das klaɪ̯t","die Kreuzung":"diː ˈkʁɔʏ̯tsʊŋ","die Speisekarte":"diː ˈʃpaɪ̯zəˌkaʁtə","der Freitag":"deːɐ̯ ˈfʁaɪ̯taːk","die Freizeit":"diː ˈfʁaɪ̯ˌtsaɪ̯t","der Verkäufer":"deːɐ̯ fɛɐ̯ˈkɔʏ̯fɐ","der Schnee":"deːɐ̯ ʃneː","der Flughafen":"deːɐ̯ ˈfluːkˌhaːfən","der Finger":"deːɐ̯ ˈfɪŋɐ","der Fahrer":"deːɐ̯ ˈfaːʁɐ","der Koffer":"deːɐ̯ ˈkɔfɐ","der Erfolg":"deːɐ̯ ɛɐ̯ˈfɔlk","das Ohr":"das oːɐ̯"};
-
-// For additional words with a known IPA entry, transliterate its sounds.
-// Russian cannot represent all German distinctions; never fabricate a reading
-// when an IPA token is unrecognized or the source contains a placeholder.
-const BLOCKS_RU_SOUNDS={"aɪ":"ай","aʊ":"ау","ɔʏ":"ой","ɔɪ":"ой","ae":"ай","ao":"ау","əɪ":"ай","ɛɪ":"ай","ɔø":"ой","ɐ̯":"р","t͡s":"ц","t͡ʃ":"ч","d͡ʒ":"дж","ts":"ц","pf":"пф","p͡f":"пф","i̯":"й","ʊ̯":"у","n̩":"эн","l̩":"эль","m̩":"эм","ɱ̩":"эм","a":"а","ɑ":"а","e":"э","ɛ":"э","ə":"э","i":"и","ɪ":"и","o":"о","ɔ":"о","u":"у","ʊ":"у","y":"ю","ʏ":"ю","ø":"ё","œ":"ё","ɐ":"а","b":"б","d":"д","f":"ф","ɡ":"г","g":"г","h":"х","j":"й","k":"к","l":"л","m":"м","n":"н","ŋ":"нг","ɱ":"м","p":"п","r":"р","ɾ":"р","ʀ":"р","ʁ":"р","s":"с","ʃ":"ш","t":"т","v":"в","w":"у","x":"х","χ":"х","ç":"хь","z":"з","ʒ":"ж","ʔ":"","ː":"","ˌ":"","ʰ":"","̯":"","͡":""," ":" "};
-const BLOCKS_RU_SOUND_KEYS=Object.keys(BLOCKS_RU_SOUNDS).sort((a,b)=>b.length-a.length);
-function blocksRussianFromIPA(ipa){
- if(!ipa||/[A-Z]/.test(ipa))return "";
- let out="",stress=false;
- for(let i=0;i<ipa.length;){
-  if(ipa[i]==="ˈ"){stress=true;i++;continue;}
-  const key=BLOCKS_RU_SOUND_KEYS.find(k=>ipa.startsWith(k,i));if(!key)return "";
-  let value=BLOCKS_RU_SOUNDS[key];
-  if(stress&&/[аеёиоуыэюя]/.test(value)){value=value.replace(/[аеёиоуыэюя]/,v=>v+"́");stress=false}
-  out+=value;i+=key.length;
- }
- return out.trim();
-}
 function blocksQuestionReading(q){
- let ipa=BLOCKS_IPA_FIXES[q.de]||ipaFor(q.de);
- if(!ipa){
-  for(const [key,row] of Object.entries(STARTER_TRANSLATIONS)){
-   const article=articleText(key),de=translationFor(key);
-   if(de===row[0]&&(article?article+" "+de:de)===q.de&&row[1]){ipa=row[1];break}
-  }
- }
- if(ipa&&!/[A-Z]/.test(ipa)){
-  const ru=BLOCKS_RU_READINGS[q.de]||blocksRussianFromIPA(ipa);
-  return '<span class="blocks-ipa" lang="de-fonipa" title="IPA · словарное произношение">['+escapeAttr(ipa)+']</span>'+(ru?'<span class="blocks-russian-reading" lang="ru" title="Приблизительное произношение русскими буквами">≈ '+escapeAttr(ru)+'</span>':"");
- }
- const query=dictionaryQuery(q.de);
- return query?'<a class="blocks-ipa blocks-ipa-link" href="'+LEO_URL+encodeURIComponent(query)+'" target="_blank" rel="noopener noreferrer">Произношение ↗</a>':"";
+ const word=blocksWordPool().find(w=>w.key===q.key||w.de===q.de);
+ if(!word)return "";
+ return '<span class="blocks-ipa" lang="de-fonipa" title="IPA · словарное произношение">['+escapeAttr(word.ipa)+']</span><span class="blocks-russian-reading" lang="ru" title="Приблизительное произношение русскими буквами">≈ '+escapeAttr(word.reading)+'</span>';
 }
 function blocksQuiz(g,pool){
  if(g.phase==="over")return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Игра окончена</span><h3>Нет места для фигур</h3><div class="blocks-result"><strong>'+g.score+'</strong><span>очков · '+g.answered+' слов</span></div><button type="button" class="primary full" data-block-new>Играть ещё</button></div></div>';
- const q=g.question;if(!q)return '<div class="blocks-quiz"><p class="note">Нет доступных слов для следующего вопроса.</p></div>';
  if(g.phase==="place")return '<div class="blocks-quiz"><div class="blocks-question blocks-placement"><span class="blocks-correct">✓ Верно</span><h3>Размести фигуры</h3>'+blocksTray(g)+'<p class="note">Перетащи фигуры на поле.</p></div></div>';
+ const q=g.question;if(!q)return '<div class="blocks-quiz"><p class="note">Нет доступных слов для следующего вопроса.</p></div>';
  return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Выбери перевод</span><div class="blocks-word"><h3 lang="de">'+escapeAttr(q.de)+'</h3>'+blocksQuestionReading(q)+'</div><div class="blocks-answers">'+q.options.map((answer,i)=>'<button type="button" data-block-answer="'+i+'" '+(q.wrong.includes(i)?'class="wrong" disabled':'')+'>'+escapeAttr(answer)+'</button>').join("")+'</div><p class="blocks-feedback" role="status">'+(q.wrong.length?'Попробуй ещё раз.':'')+'</p></div></div>';
-}
-function blocksAddLessonWord(n,de,ru){
- n=Number(n);de=String(de||"").trim();ru=String(ru||"").trim();
- if(!Number.isInteger(n)||n<1||n>32||!de||!ru||de.length>500||ru.length>300||!/[a-zäöüß]/i.test(de))return {status:"invalid"};
- const id="lesson-"+n,pair=canonicalPair(ru,de),list=extraList(id);
- if(list.some(x=>canonicalPair(x.ru,x.de)===pair))return {status:"duplicate"};
- (state.extraWords[id]||(state.extraWords[id]=[])).push({id:newId(),ru,de,done:false});
- const ok=save();
- return {status:ok?"added":"unsaved"};
-}
-function blocksAddDialog(){
- const current=Math.max(1,state.book.current);
- openDialog("Слово из учебника",'<form id="blocks-word-form"><label class="field">Урок<select name="lesson" required>'+LISTVIN_LESSONS.filter(l=>l.n>0).map(l=>'<option value="'+l.n+'" '+(l.n===current?'selected':'')+'>Урок '+l.n+' · '+escapeAttr(l.ru)+'</option>').join("")+'</select></label><label class="field">Немецкое слово<input name="de" lang="de" autocomplete="off" spellcheck="false" placeholder="С артиклем, если есть" maxlength="500" required></label><label class="field">Русский перевод<input name="ru" lang="ru" placeholder="Перевод" maxlength="300" required></label><button type="submit" class="primary full">Добавить в игру</button><p class="blocks-add-result note" id="blocks-add-result" role="status">Слово также появится в «Мои слова» выбранного урока.</p></form>');
- const form=$("#blocks-word-form");
- form.elements.de.focus();
- form.addEventListener("submit",e=>{
-  e.preventDefault();
-  const result=blocksAddLessonWord(form.elements.lesson.value,form.elements.de.value,form.elements.ru.value),message=$("#blocks-add-result");
-  if(result.status==="invalid"){message.textContent="Введи немецкое слово и русский перевод.";return}
-  if(result.status==="duplicate"){message.textContent="Это слово уже есть в выбранном уроке.";return}
-  if(result.status==="unsaved"){message.textContent="Слово добавлено, но сохранить данные не удалось.";blocksRefresh();return}
-  message.textContent="Добавлено · слов в игре: "+blocksWordPool().length;
-  form.elements.de.value="";form.elements.ru.value="";form.elements.de.focus();
-  blocksRefresh();
- });
 }
 function blocks(){
  const pool=blocksWordPool(),eligible=blocksEligible(pool);blocksEnsure(pool);
  const g=blocksGame;
- if(!eligible.length)return '<section class="blocks-empty"><div class="between"><h2>Блоки</h2><span class="minor">'+pool.length+' слов</span></div><p class="note">Отметь лексику в учебнике или добавь слова с переводом. Для игры нужны минимум 4 разных слова.</p><div class="blocks-empty-actions"><button class="primary" data-block-add>+ Слово из учебника</button><button class="text-button" data-section="book">К учебнику</button></div></section>';
- return '<section class="blocks-panel"><div class="blocks-header"><div><h2>Блоки</h2><div class="blocks-meta"><p class="minor">'+pool.length+' слов из учебника</p><button type="button" class="text-button blocks-add" data-block-add>+ Слово</button></div></div><div class="blocks-score"><div><span>Очки</span><strong>'+g.score+'</strong></div><div><span>Рекорд</span><strong>'+blocksBest+'</strong></div></div></div>'+
+ if(!eligible.length)return '<section class="blocks-empty"><div class="between"><h2>Блоки</h2><span class="minor">'+pool.length+' слов</span></div><p class="note">Для игры нужны минимум 4 разных слова из добавленных уроков.</p><button class="text-button" data-section="book">К учебнику</button></section>';
+ return '<section class="blocks-panel"><div class="blocks-header"><div><h2>Блоки</h2><p class="minor">'+blocksLessonLabel()+' · '+pool.length+' слова и фразы</p></div><div class="blocks-score"><div><span>Очки</span><strong>'+g.score+'</strong></div><div><span>Рекорд</span><strong>'+blocksBest+'</strong></div></div></div>'+
  '<div class="blocks-layout">'+blocksQuiz(g,pool)+'<div class="blocks-play"><div class="blocks-board-wrap">'+blocksBoard(g)+'</div><div class="blocks-under"><p class="minor" id="blocks-status" role="status">'+(g.gain?'+'+g.gain+' очков · ':'')+(g.phase==="quiz"?'Ответь, чтобы получить 3 фигуры.':g.phase==="over"?'Игра окончена.':'Осталось фигур: '+g.pieces.filter(x=>x!==null).length)+'</p><button class="text-button blocks-reset" type="button" data-block-new aria-label="Начать новую игру">Заново</button></div></div></div></section>';
 }
 function blocksRefresh(focus){
@@ -236,7 +279,6 @@ function blocksTryAt(index,row,col,keyboard=false){
  blocksSave();blocksRefresh(keyboard?(g.phase==="place"?"[data-block-piece]:not([disabled])":g.phase==="quiz"?"[data-block-answer]":"[data-block-new]"):null);return true;
 }
 function blocksClick(d){
- if(Object.hasOwn(d,"blockAdd")){blocksAddDialog();return true}
  const g=blocksGame;
  if(Object.hasOwn(d,"blockNew")){
   if(g&&g.phase!=="over"&&(g.answered>0||g.score>0)&&!confirm("Начать новую игру? Текущий результат останется в рекорде."))return true;
