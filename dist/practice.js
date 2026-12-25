@@ -2,7 +2,7 @@
 // Independent mini-games share the exact curated vocabulary pool with Blocks.
 let gameMode="blocks";
 const PRACTICE_STORE="deutsch-wien-practice-v1";
-let practiceState={pairs:null,write:null},practiceLoaded=false;
+let practiceState={pairs:null,write:null},practiceLoaded=false,writeShift=false;
 function practicePool(){return blocksWordPool()}
 function practiceMap(){return new Map(practicePool().map(w=>[w.key,w]))}
 function practiceSave(){try{localStorage.setItem(PRACTICE_STORE,JSON.stringify(practiceState))}catch{}}
@@ -46,12 +46,18 @@ function writeValid(g,map){return g&&Array.isArray(g.keys)&&g.keys.length>0&&g.k
 function practiceSpelling(v){return String(v||"").normalize("NFC").trim().replace(/[’‘]/g,"'").replace(/[\s….,!?]+$/g,"").replace(/\s+/g," ")}
 function writeCheck(g,pool,input){
  const w=pool.find(w=>w.key===g.keys[g.index]);if(!w||g.result)return false;
- const answer=practiceSpelling(input);g.draft=String(input).slice(0,350);if(!answer)return false;
+ const answer=practiceSpelling(input);g.draft=String(input).slice(0,350);if(!answer){g.feedback="Набери перевод на клавиатуре.";return false}
  const variants=pool.filter(x=>normalizedWord(x.ru)===normalizedWord(w.ru)).map(x=>practiceSpelling(x.de));
  if(variants.includes(answer)){g.correct++;g.result="correct";g.feedback="";return true}
  if(variants.some(x=>x.toLocaleLowerCase("de")===answer.toLocaleLowerCase("de")))g.feedback="Проверь заглавные буквы.";
  else g.feedback="Не совсем. Попробуй ещё.";
  return false;
+}
+function writeKeyboard(){
+ const rows=["qwertzuiopü","asdfghjklöä","yxcvbnmß"];
+ const key=c=>{const value=writeShift&&c!=="ß"?c.toLocaleUpperCase("de"):c;return '<button type="button" data-write-char="'+escapeAttr(value)+'">'+escapeAttr(value)+'</button>'};
+ return rows.map((r,i)=>'<div class="writing-key-row">'+(i===2?'<button type="button" class="keyboard-shift'+(writeShift?' active':'')+'" data-write-key="shift" aria-label="Заглавная буква" aria-pressed="'+writeShift+'">⇧</button>':'')+[...r].map(key).join("")+(i===2?'<button type="button" class="keyboard-delete" data-write-key="delete" aria-label="Удалить символ">⌫</button>':'')+'</div>').join("")+
+ '<div class="writing-key-row writing-symbols">'+["'", "-", ",", ".", "?", "!", "…"].map(key).join("")+'<button type="button" class="keyboard-space" data-write-key="space">Пробел</button></div>';
 }
 function writeView(pool){
  const map=new Map(pool.map(w=>[w.key,w]));if(!writeValid(practiceState.write,map)){practiceState.write=writeRound(pool);practiceSave()}
@@ -59,7 +65,7 @@ function writeView(pool){
  if(g.index===g.keys.length)return '<section class="practice-panel"><div class="between practice-heading"><h2>Напиши слово</h2></div><div class="practice-summary"><h3>'+g.correct+' / '+g.keys.length+'</h3><p class="minor">Верных ответов</p><button class="primary" type="button" data-write-new>Следующий раунд</button></div></section>';
  const w=map.get(g.keys[g.index]);
  const revealed=g.result!==null;
- return '<section class="practice-panel writing-panel"><div class="between practice-heading"><h2>Напиши слово</h2><span class="minor">'+(g.index+1)+' / '+g.keys.length+'</span></div><p class="minor practice-instruction">Переведи на немецкий'+(w.kind==="noun"?' с артиклем':'')+'.</p><h3 class="writing-prompt">'+escapeAttr(w.ru)+'</h3>'+(revealed?'<div class="practice-reveal" role="status">'+(g.result==="correct"?'<span class="blocks-correct">✓ Верно</span>':'')+'<div lang="de">'+escapeAttr(w.de)+'</div>'+blocksQuestionReading(w)+'</div><button type="button" class="primary" data-write-next>Следующее слово</button>':'<form id="write-form"><label class="sr-only" for="write-answer">Немецкий перевод</label><input id="write-answer" name="answer" lang="de" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="350" placeholder="По-немецки" required value="'+escapeAttr(g.draft)+'"><div class="writing-keys" aria-label="Немецкие буквы">'+["ä","ö","ü","ß","Ä","Ö","Ü"].map(c=>'<button type="button" data-write-char="'+c+'">'+c+'</button>').join("")+'</div><p class="writing-feedback" role="status">'+escapeAttr(g.feedback||"")+'</p><div class="writing-actions"><button class="primary" type="submit">Проверить</button><button class="text-button" type="button" data-write-skip>Не знаю перевод</button></div></form>')+'</section>'
+ return '<section class="practice-panel writing-panel"><div class="between practice-heading"><h2>Напиши слово</h2><span class="minor">'+(g.index+1)+' / '+g.keys.length+'</span></div><p class="minor practice-instruction">Переведи на немецкий'+(w.kind==="noun"?' с артиклем':'')+'.</p><h3 class="writing-prompt">'+escapeAttr(w.ru)+'</h3>'+(revealed?'<div class="practice-reveal" role="status">'+(g.result==="correct"?'<span class="blocks-correct">✓ Верно</span>':'')+'<div lang="de">'+escapeAttr(w.de)+'</div>'+blocksQuestionReading(w)+'</div><button type="button" class="primary" data-write-next>Следующее слово</button>':'<form id="write-form"><label class="sr-only" for="write-answer">Немецкий перевод</label><input id="write-answer" name="answer" lang="de" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" readonly maxlength="350" placeholder="По-немецки" value="'+escapeAttr(g.draft)+'"><div id="writing-keyboard" class="writing-keys" aria-label="Немецкая экранная клавиатура">'+writeKeyboard()+'</div><p class="writing-feedback" role="status">'+escapeAttr(g.feedback||"")+'</p><div class="writing-actions"><button class="primary" type="submit">Проверить</button><button class="text-button" type="button" data-write-skip>Не знаю перевод</button></div></form>')+'</section>'
 }
 function practiceEmpty(){return '<section class="practice-panel"><p class="note">Добавь слова из учебника, чтобы начать игру.</p><button class="text-button" data-section="book">К учебнику</button></section>'}
 function games(){
@@ -75,10 +81,17 @@ function practiceClick(d,button){
  }
  if(gameMode==="write"){
   const g=practiceState.write;
-  if(Object.hasOwn(d,"writeNew")){practiceState.write=writeRound();practiceSave();practiceRefresh("#write-answer");return true}
+  if(Object.hasOwn(d,"writeNew")){practiceState.write=writeRound();writeShift=false;practiceSave();practiceRefresh("#write-answer");return true}
   if(Object.hasOwn(d,"writeSkip")&&g&&!g.result){g.result="revealed";practiceSave();practiceRefresh("[data-write-next]");return true}
-  if(Object.hasOwn(d,"writeNext")&&g?.result){g.index++;g.draft="";g.result=null;g.feedback="";practiceSave();practiceRefresh("#write-answer");return true}
-  if(d.writeChar){const input=document.querySelector("#write-answer");if(input){const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;input.setRangeText(d.writeChar,start,end,"end");g.draft=input.value;practiceSave();input.focus()}return true}
+  if(Object.hasOwn(d,"writeNext")&&g?.result){g.index++;g.draft="";g.result=null;g.feedback="";writeShift=false;practiceSave();practiceRefresh("#write-answer");return true}
+  if(d.writeChar||d.writeKey){const input=document.querySelector("#write-answer"),keyboard=document.querySelector("#writing-keyboard");if(!input||!g)return true;
+   if(d.writeKey==="shift"){writeShift=!writeShift;keyboard.innerHTML=writeKeyboard();keyboard.querySelector('[data-write-key="shift"]')?.focus({preventScroll:true});return true}
+   const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;
+   if(d.writeKey==="delete"){input.setRangeText("",start===end?Math.max(0,start-1):start,end,"end")}
+   else{const char=d.writeKey==="space"?" ":d.writeChar;if(input.value.length-(end-start)+char.length<=350)input.setRangeText(char,start,end,"end")}
+   if(writeShift&&d.writeChar&&/[A-ZÄÖÜ]/u.test(d.writeChar)){writeShift=false;keyboard.innerHTML=writeKeyboard()}
+   g.draft=input.value;g.feedback="";const feedback=document.querySelector(".writing-feedback");if(feedback)feedback.textContent="";practiceSave();input.focus({preventScroll:true});return true
+  }
  }
  return false;
 }
