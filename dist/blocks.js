@@ -353,9 +353,21 @@ function blocksClear(board){
  for(const i of removed)board[i]=0;
  return rows.length+cols.length;
 }
+// Treat rotations and reflections of the same silhouette as one family.
+function blocksShapeFamily(cells){
+ const variants=[];
+ for(let flip=0;flip<2;flip++)for(let rotation=0;rotation<4;rotation++){
+  const transformed=cells.map(([row,col])=>{let r=row,c=flip?-col:col;for(let i=0;i<rotation;i++)[r,c]=[c,-r];return [r,c]});
+  const minRow=Math.min(...transformed.map(([r])=>r)),minCol=Math.min(...transformed.map(([,c])=>c));
+  variants.push(transformed.map(([r,c])=>(r-minRow)+","+(c-minCol)).sort().join(";"));
+ }
+ return variants.sort()[0];
+}
+const BLOCKS_SHAPE_FAMILIES=(()=>{
+ const map=new Map();BLOCKS_SHAPES.forEach((cells,index)=>{const key=blocksShapeFamily(cells);if(!map.has(key))map.set(key,[]);map.get(key).push(index)});return [...map.values()];
+})();
 function blocksDeal(random=Math.random){
- const pick=()=>Math.floor(random()*BLOCKS_SHAPES.length);
- return [pick(),pick(),pick()];
+ return blocksShuffle(BLOCKS_SHAPE_FAMILIES,random).slice(0,3).map(family=>family[Math.floor(random()*family.length)]);
 }
 function blocksAnswer(g,index,random=Math.random){
  if(g.phase!=="quiz"||!g.question||!Number.isInteger(index)||index<0||index>=4||g.question.wrong.includes(index)||g.question.revealed)return false;
@@ -438,14 +450,14 @@ function blocksQuiz(g,pool){
  if(g.phase==="over")return '<div class="blocks-quiz"><div class="blocks-question blocks-ending"><span class="blocks-correct">✓ Верно</span>'+blocksTray(g)+'<div class="blocks-end-message" role="status"><h3>Нет места для фигур</h3><div class="blocks-result"><span>Верных ответов: '+g.answered+'</span></div><button type="button" class="primary full" data-block-new>Играть ещё</button></div></div></div>';
  if(g.phase==="place")return '<div class="blocks-quiz"><div class="blocks-question blocks-placement"><span class="blocks-correct">✓ Верно</span><h3>Перетащи фигуры</h3>'+blocksTray(g)+'</div></div>';
  const q=g.question;if(!q)return '<div class="blocks-quiz"><p class="note">Пока нет слов для продолжения игры.</p></div>';
- if(q.revealed)return '<div class="blocks-quiz"><div class="blocks-question"><div class="blocks-word"><h3 lang="de">'+escapeAttr(q.de)+'</h3>'+blocksQuestionReading(q)+'</div><div class="practice-reveal" role="status">'+escapeAttr(q.ru)+'</div><button type="button" class="primary full" data-block-next>Следующее слово</button></div></div>';
- return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor">Выбери перевод</span><div class="blocks-word"><h3 lang="de">'+escapeAttr(q.de)+'</h3>'+blocksQuestionReading(q)+'</div><div class="blocks-answers">'+q.options.map((answer,i)=>'<button type="button" data-block-answer="'+i+'" '+(q.wrong.includes(i)?'class="wrong" disabled':'')+'>'+escapeAttr(answer)+'</button>').join("")+'</div><p class="blocks-feedback" role="status">'+(q.wrong.length?'Попробуй ещё раз.':'')+'</p><button type="button" class="text-button practice-skip" data-block-skip>Не знаю перевод</button></div></div>';
+ if(q.revealed)return '<div class="blocks-quiz"><div class="blocks-question"><div class="blocks-word"><h3 lang="de" tabindex="-1" data-block-prompt>'+escapeAttr(q.de)+'</h3>'+blocksQuestionReading(q)+'</div><div class="practice-reveal" role="status">'+escapeAttr(q.ru)+'</div><button type="button" class="primary full" data-block-next>Следующее слово</button></div></div>';
+ return '<div class="blocks-quiz"><div class="blocks-question"><span class="minor blocks-instruction">Выбери перевод</span><div class="blocks-word"><h3 lang="de" tabindex="-1" data-block-prompt>'+escapeAttr(q.de)+'</h3>'+blocksQuestionReading(q)+'</div><div class="blocks-answers">'+q.options.map((answer,i)=>'<button type="button" data-block-answer="'+i+'" '+(q.wrong.includes(i)?'class="wrong" disabled':'')+'>'+escapeAttr(answer)+'</button>').join("")+'</div><p class="blocks-feedback" role="status">'+(q.wrong.length?'Попробуй ещё раз.':'')+'</p><button type="button" class="text-button practice-skip" data-block-skip>Не знаю перевод</button></div></div>';
 }
 function blocks(){
  const pool=blocksWordPool(),eligible=blocksEligible(pool);blocksEnsure(pool);
  const g=blocksGame;
  if(!eligible.length)return '<section class="blocks-empty"><div class="between"><h2>Блоки</h2><span class="minor">'+pool.length+' слов</span></div><p class="note">В текущем и предыдущих уроках пока недостаточно слов для практики.</p><button class="text-button" data-section="book">К учебнику</button></section>';
- return '<section class="blocks-panel"><div class="blocks-header"><div><h2>Блоки</h2><p class="minor">'+blocksLessonLabel()+' · '+blocksCountLabel(pool.length)+'</p></div><div class="blocks-score"><div><span>Очки</span><strong>'+g.score+'</strong></div><div><span>Рекорд</span><strong>'+blocksBest+'</strong></div></div></div>'+
+ return '<section class="blocks-panel" data-phase="'+g.phase+'"><div class="blocks-header"><div><h2>Блоки</h2><p class="minor">'+blocksLessonLabel()+' · '+blocksCountLabel(pool.length)+'</p></div><div class="blocks-score"><div><span>Очки</span><strong>'+g.score+'</strong></div><div><span>Рекорд</span><strong>'+blocksBest+'</strong></div></div></div>'+
  '<div class="blocks-layout">'+blocksQuiz(g,pool)+'<div class="blocks-play"><div class="blocks-board-wrap">'+blocksBoard(g)+'</div><div class="blocks-under"><p class="minor" id="blocks-status" role="status">'+(g.gain?'+'+g.gain+' очков':'')+'</p>'+(g.phase==="over"?'':'<button class="text-button blocks-reset" type="button" data-block-new aria-label="Начать новую игру">Новая игра</button>')+'</div></div></div></section>';
 }
 function blocksRefresh(focus){
@@ -469,17 +481,17 @@ function blocksTryAt(index,row,col,keyboard=false){
  if(!blocksPlace(g,index,row,col,blocksWordPool())){
   const el=document.querySelector("#blocks-status");if(el)el.textContent="Здесь фигура не помещается.";return false
  }
- blocksSave();blocksRefresh(keyboard?(g.phase==="place"?"[data-block-piece]:not([disabled])":g.phase==="quiz"?"[data-block-answer]":"[data-block-new]"):null);return true;
+ blocksSave();blocksRefresh(keyboard?(g.phase==="place"?"[data-block-piece]:not([disabled])":g.phase==="quiz"?"[data-block-prompt]":"[data-block-new]"):null);return true;
 }
-function blocksClick(d){
+function blocksClick(d,keyboard=false){
  const g=blocksGame;
- if(Object.hasOwn(d,"blockSkip")&&g?.phase==="quiz"&&g.question){g.question.revealed=true;blocksSave();blocksRefresh("[data-block-next]");return true}
- if(Object.hasOwn(d,"blockNext")&&g?.phase==="quiz"&&g.question?.revealed){g.question=blocksQuestion(g,blocksWordPool());blocksSave();blocksRefresh("[data-block-answer]");return true}
+ if(Object.hasOwn(d,"blockSkip")&&g?.phase==="quiz"&&g.question){g.question.revealed=true;blocksSave();blocksRefresh(keyboard?"[data-block-next]":null);return true}
+ if(Object.hasOwn(d,"blockNext")&&g?.phase==="quiz"&&g.question?.revealed){g.question=blocksQuestion(g,blocksWordPool());blocksSave();blocksRefresh(keyboard?"[data-block-prompt]":null);return true}
  if(Object.hasOwn(d,"blockNew")){
   if(g&&g.phase!=="over"&&(g.answered>0||g.score>0)&&!confirm("Начать новую игру? Текущий результат останется в рекорде."))return true;
-  blocksGame=blocksNewGame();blocksGame.question=blocksQuestion(blocksGame,blocksWordPool());blocksFocusCell=0;blocksSave();blocksRefresh("[data-block-answer]");return true
+  blocksGame=blocksNewGame();blocksGame.question=blocksQuestion(blocksGame,blocksWordPool());blocksFocusCell=0;blocksSave();blocksRefresh(keyboard?"[data-block-prompt]":null);return true
  }
- if(Object.hasOwn(d,"blockAnswer")&&g){const index=Number(d.blockAnswer),wasCorrect=blocksAnswer(g,index);blocksSave();blocksRefresh(wasCorrect?(g.phase==="place"?"[data-block-piece]":"[data-block-new]"):'[data-block-answer]:not([disabled])');return true}
+ if(Object.hasOwn(d,"blockAnswer")&&g){const index=Number(d.blockAnswer),wasCorrect=blocksAnswer(g,index);blocksSave();blocksRefresh(keyboard?(wasCorrect?(g.phase==="place"?"[data-block-piece]":"[data-block-new]"):'[data-block-answer]:not([disabled])'):null);return true}
  if(Object.hasOwn(d,"blockPiece")||Object.hasOwn(d,"blockCell"))return true;
  return false;
 }
