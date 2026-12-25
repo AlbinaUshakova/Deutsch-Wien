@@ -298,19 +298,20 @@ const BLOCKS_LESSON_WORDS={
   ["pronoun","dies","этот","diːs","дис"]
  ]
 };
-function blocksWordPool(){
+// The current textbook lesson is the upper bound for every practice mode.
+function blocksWordPool(maxLesson=state.book.current){
  const byGerman=new Map();
- for(const [lesson,rows] of Object.entries(BLOCKS_LESSON_WORDS))for(const [kind,de,ru,ipa,reading] of rows){
+ for(const [lesson,rows] of Object.entries(BLOCKS_LESSON_WORDS)){if(Number(lesson)>maxLesson)continue;for(const [kind,de,ru,ipa,reading] of rows){
   const key=normalizedWord(de),meaning=normalizedWord(ru);if(!key||!meaning)continue;
   const existing=byGerman.get(key);
   if(existing){if(!existing.lessons.includes(Number(lesson)))existing.lessons.push(Number(lesson));continue}
   byGerman.set(key,{key,de,ru,ipa,reading,kind,lesson:Number(lesson),lessons:[Number(lesson)],meanings:[meaning]});
- }
+ }}
  return [...byGerman.values()];
 }
 function blocksCountLabel(count){const last=count%10,teen=count%100>=11&&count%100<=14;return count+" "+(!teen&&last===1?"слово и фраза":!teen&&last>=2&&last<=4?"слова и фразы":"слов и фраз")}
-function blocksLessonLabel(){
- const lessons=Object.keys(BLOCKS_LESSON_WORDS).map(Number).sort((a,b)=>a-b);
+function blocksLessonLabel(maxLesson=state.book.current){
+ const lessons=Object.keys(BLOCKS_LESSON_WORDS).map(Number).filter(n=>n<=maxLesson).sort((a,b)=>a-b);
  return lessons.length===1?"Урок "+lessons[0]:"Уроки "+lessons.join(", ");
 }
 const BLOCKS_EQUIVALENT=[["momentan","jetzt"],["tschüs","auf wiedersehen"],["wie geht’s","wie geht es ihnen"],["hundert","einhundert"],["der geschäftsmann","die geschäftsfrau"],["der journalist","die journalistin"],["der polizist","die polizistin"],["der verkäufer","die verkäuferin"],["der lehrer","die lehrerin"],["die uhr","die uhren"]];
@@ -443,7 +444,7 @@ function blocksQuiz(g,pool){
 function blocks(){
  const pool=blocksWordPool(),eligible=blocksEligible(pool);blocksEnsure(pool);
  const g=blocksGame;
- if(!eligible.length)return '<section class="blocks-empty"><div class="between"><h2>Блоки</h2><span class="minor">'+pool.length+' слов</span></div><p class="note">Для игры нужны минимум 4 разных слова из добавленных уроков.</p><button class="text-button" data-section="book">К учебнику</button></section>';
+ if(!eligible.length)return '<section class="blocks-empty"><div class="between"><h2>Блоки</h2><span class="minor">'+pool.length+' слов</span></div><p class="note">В текущем и предыдущих уроках пока недостаточно слов для практики.</p><button class="text-button" data-section="book">К учебнику</button></section>';
  return '<section class="blocks-panel"><div class="blocks-header"><div><h2>Блоки</h2><p class="minor">'+blocksLessonLabel()+' · '+blocksCountLabel(pool.length)+'</p></div><div class="blocks-score"><div><span>Очки</span><strong>'+g.score+'</strong></div><div><span>Рекорд</span><strong>'+blocksBest+'</strong></div></div></div>'+
  '<div class="blocks-layout">'+blocksQuiz(g,pool)+'<div class="blocks-play"><div class="blocks-board-wrap">'+blocksBoard(g)+'</div><div class="blocks-under"><p class="minor" id="blocks-status" role="status">'+(g.gain?'+'+g.gain+' очков':'')+'</p>'+(g.phase==="over"?'':'<button class="text-button blocks-reset" type="button" data-block-new aria-label="Начать новую игру">Новая игра</button>')+'</div></div></div></section>';
 }
