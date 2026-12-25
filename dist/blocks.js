@@ -13,7 +13,7 @@ function blocksShuffle(a,random=Math.random){const out=[...a];for(let i=out.leng
 // User-supplied Listvin vocabulary, arranged by lesson. Only this explicit
 // list supplies questions and answers in Blocks; study/exam data is separate.
 // To add a lesson, append its numbered list here.
-const BLOCKS_VOCAB_VERSION="listvin-user-lessons1-2-v1";
+const BLOCKS_VOCAB_VERSION="listvin-user-lessons1-3-v1";
 const BLOCKS_LESSON_WORDS={
  1:[
   ["greeting","Guten Tag!","добрый день!","ˈɡuːtən taːk","гу́тэн так"],
@@ -201,6 +201,101 @@ const BLOCKS_LESSON_WORDS={
   ["verb","arbeiten","работать","ˈaʁbaɪ̯tn̩","а́рбайтэн"],
   ["verb","antworten","отвечать","ˈantvɔʁtn̩","а́нтвортэн"],
   ["verb","öffnen","открывать","ˈœfnən","ё́фнэн"]
+ ],
+ 3:[
+  ["noun","der Brief","письмо","deːɐ̯ bʁiːf","дэр бриф"],
+  ["noun","die Briefe","письма","diː ˈbʁiːfə","ди бри́фэ"],
+  ["noun","der Computer","компьютер","deːɐ̯ kɔmˈpjuːtɐ","дэр компью́та"],
+  ["noun","die Computer","компьютеры","diː kɔmˈpjuːtɐ","ди компью́та"],
+  ["noun","der Koffer","чемодан","deːɐ̯ ˈkɔfɐ","дэр ко́фа"],
+  ["noun","die Koffer","чемоданы","diː ˈkɔfɐ","ди ко́фа"],
+  ["noun","der Kuli","ручка (шариковая)","deːɐ̯ ˈkuːli","дэр ку́ли"],
+  ["noun","die Kulis","ручки (шариковые)","diː ˈkuːlis","ди ку́лис"],
+  ["noun","der Schlüssel","ключ","deːɐ̯ ˈʃlʏsl̩","дэр шлю́сэль"],
+  ["noun","die Schlüssel","ключи","diː ˈʃlʏsl̩","ди шлю́сэль"],
+  ["noun","der Schrank","шкаф","deːɐ̯ ʃʁaŋk","дэр шранк"],
+  ["noun","die Schränke","шкафы","diː ˈʃʁɛŋkə","ди шрэ́нкэ"],
+  ["noun","der Stuhl","стул","deːɐ̯ ʃtuːl","дэр штуль"],
+  ["noun","die Stühle","стулья","diː ˈʃtyːlə","ди штю́лэ"],
+  ["noun","der Tisch","стол","deːɐ̯ tɪʃ","дэр тиш"],
+  ["noun","die Tische","столы","diː ˈtɪʃə","ди ти́шэ"],
+  ["noun","das Auto","автомобиль","das ˈaʊ̯to","дас а́уто"],
+  ["noun","die Autos","автомобили","diː ˈaʊ̯tos","ди а́утос"],
+  ["noun","das Bett","кровать","das bɛt","дас бэт"],
+  ["noun","die Betten","кровати","diː ˈbɛtn̩","ди бэ́тэн"],
+  ["noun","das Bild","картин(к)а","das bɪlt","дас бильт"],
+  ["noun","die Bilder","картинки / картины","diː ˈbɪldɐ","ди би́льда"],
+  ["noun","das Buch","книга","das buːx","дас бух"],
+  ["noun","die Bücher","книги","diː ˈbyːçɐ","ди бю́хьа"],
+  ["noun","das Fenster","окно","das ˈfɛnstɐ","дас фэ́нста"],
+  ["noun","die Fenster","окна","diː ˈfɛnstɐ","ди фэ́нста"],
+  ["noun","das Handy","сотовый телефон","das ˈhɛndi","дас хэ́нди"],
+  ["noun","die Handys","сотовые телефоны","diː ˈhɛndis","ди хэ́ндис"],
+  ["noun","das Haus","дом","das haʊ̯s","дас хаус"],
+  ["noun","die Häuser","дома","diː ˈhɔʏ̯zɐ","ди хо́йза"],
+  ["noun","das Sofa","диван","das ˈzoːfa","дас зо́фа"],
+  ["noun","die Sofas","диваны","diː ˈzoːfas","ди зо́фас"],
+  ["noun","das Zimmer","комната","das ˈtsɪmɐ","дас ци́ма"],
+  ["noun","die Zimmer","комнаты","diː ˈtsɪmɐ","ди ци́ма"],
+  ["noun","die Kamera","(фото)камера","diː ˈkaməʁa","ди ка́мэра"],
+  ["noun","die Kameras","(фото)камеры","diː ˈkaməʁas","ди ка́мэрас"],
+  ["noun","die Karte","карта","diː ˈkaʁtə","ди ка́ртэ"],
+  ["noun","die Karten","карты","diː ˈkaʁtn̩","ди ка́ртэн"],
+  ["noun","die Lampe","лампа","diː ˈlampə","ди ла́мпэ"],
+  ["noun","die Lampen","лампы","diː ˈlampn̩","ди ла́мпэн"],
+  ["noun","die Tasche","сумка","diː ˈtaʃə","ди та́шэ"],
+  ["noun","die Taschen","сумки","diː ˈtaʃn̩","ди та́шэн"],
+  ["noun","die Tür","дверь","diː tyːɐ̯","ди тюр"],
+  ["noun","die Türen","двери","diː ˈtyːʁən","ди тю́рэн"],
+  ["noun","die Uhr","часы","diː uːɐ̯","ди ур"],
+  ["noun","die Uhren","часы (мн. ч.)","diː ˈuːʁən","ди у́рэн"],
+  ["noun","die Wohnung","квартира","diː ˈvoːnʊŋ","ди во́нунг"],
+  ["noun","die Wohnungen","квартиры","diː ˈvoːnʊŋən","ди во́нунгэн"],
+  ["noun","die Zeitung","газета","diː ˈtsaɪ̯tʊŋ","ди ца́йтунг"],
+  ["noun","die Zeitungen","газеты","diː ˈtsaɪ̯tʊŋən","ди ца́йтунгэн"],
+  ["adjective","hell","светлый","hɛl","хэль"],
+  ["adjective","dunkel","темный","ˈdʊŋkl̩","ду́нкэль"],
+  ["adjective","gut","хороший","ɡuːt","гут"],
+  ["adjective","schlecht","плохой","ʃlɛçt","шлэхьт"],
+  ["adjective","teuer","дорогой","ˈtɔʏ̯ɐ","то́йа"],
+  ["adjective","billig","дешевый","ˈbɪlɪç","би́лихь"],
+  ["adjective","neu","новый","nɔʏ̯","ной"],
+  ["adjective","alt","старый","alt","альт"],
+  ["adjective","groß","большой","ɡʁoːs","грос"],
+  ["adjective","klein","маленький","klaɪ̯n","кляйн"],
+  ["adjective","voll","полный","fɔl","фоль"],
+  ["adjective","leer","пустой","leːɐ̯","лер"],
+  ["verb","mieten","снимать, арендовать","ˈmiːtn̩","ми́тэн"],
+  ["activity","eine Wohnung mieten","снимать квартиру","ˈaɪ̯nə ˈvoːnʊŋ ˈmiːtn̩","а́йнэ во́нунг ми́тэн"],
+  ["adjective","gemütlich","уютный","ɡəˈmyːtlɪç","гэмю́тлихь"],
+  ["noun","die Küche","кухня","diː ˈkʏçə","ди кю́хьэ"],
+  ["noun","die Küchen","кухни","diː ˈkʏçn̩","ди кю́хьэн"],
+  ["noun","das Bad","ванная","das baːt","дас бат"],
+  ["noun","die Bäder","ванные","diː ˈbɛːdɐ","ди бэ́да"],
+  ["noun","das Wohnzimmer","гостиная","das ˈvoːnˌtsɪmɐ","дас во́нцима"],
+  ["noun","die Wohnzimmer","гостиные","diː ˈvoːnˌtsɪmɐ","ди во́нцима"],
+  ["noun","der Sessel","кресло","deːɐ̯ ˈzɛsl̩","дэр зэ́сэль"],
+  ["noun","die Sessel","кресла","diː ˈzɛsl̩","ди зэ́сэль"],
+  ["adjective","modern","современный","moˈdɛʁn","модэ́рн"],
+  ["noun","das Schlafzimmer","спальня","das ˈʃlaːfˌtsɪmɐ","дас шла́фцима"],
+  ["noun","die Schlafzimmer","спальни","diː ˈʃlaːfˌtsɪmɐ","ди шла́фцима"],
+  ["intro","ziemlich","довольно, достаточно","ˈtsiːmlɪç","ци́млихь"],
+  ["noun","der Herd","плита","deːɐ̯ heːɐ̯t","дэр хэрт"],
+  ["noun","die Herde","плиты","diː ˈheːɐ̯də","ди хэ́рдэ"],
+  ["noun","der Kühlschrank","холодильник","deːɐ̯ ˈkyːlˌʃʁaŋk","дэр кю́льшранк"],
+  ["noun","die Kühlschränke","холодильники","diː ˈkyːlˌʃʁɛŋkə","ди кю́льшрэнкэ"],
+  ["noun","die Badewanne","ванна","diː ˈbaːdəˌvanə","ди ба́дэванэ"],
+  ["noun","die Badewannen","ванны","diː ˈbaːdəˌvanən","ди ба́дэванэн"],
+  ["noun","die Dusche","душ","diː ˈduːʃə","ди ду́шэ"],
+  ["noun","die Duschen","души","diː ˈduːʃn̩","ди ду́шэн"],
+  ["noun","die Toilette","туалет","diː to̯aˈlɛtə","ди туалэ́тэ"],
+  ["noun","die Toiletten","туалеты","diː to̯aˈlɛtn̩","ди туалэ́тэн"],
+  ["noun","die Waschmaschine","стиральная машина","diː ˈvaʃmaˌʃiːnə","ди ва́шмашинэ"],
+  ["noun","die Waschmaschinen","стиральные машины","diː ˈvaʃmaˌʃiːnən","ди ва́шмашинэн"],
+  ["verb","kosten","стоить","ˈkɔstn̩","ко́стэн"],
+  ["noun","der Monat","месяц","deːɐ̯ ˈmoːnat","дэр мо́нат"],
+  ["noun","die Monate","месяцы","diː ˈmoːnatə","ди мо́натэ"],
+  ["pronoun","dies","этот","diːs","дис"]
  ]
 };
 function blocksWordPool(){
@@ -208,7 +303,7 @@ function blocksWordPool(){
  for(const [lesson,rows] of Object.entries(BLOCKS_LESSON_WORDS))for(const [kind,de,ru,ipa,reading] of rows){
   const key=normalizedWord(de),meaning=normalizedWord(ru);if(!key||!meaning)continue;
   const existing=byGerman.get(key);
-  if(existing){if(!existing.lessons.includes(Number(lesson)))existing.lessons.push(Number(lesson));if(!existing.meanings.includes(meaning)){existing.meanings.push(meaning);existing.ru+=" / "+ru}continue}
+  if(existing){if(!existing.lessons.includes(Number(lesson)))existing.lessons.push(Number(lesson));continue}
   byGerman.set(key,{key,de,ru,ipa,reading,kind,lesson:Number(lesson),lessons:[Number(lesson)],meanings:[meaning]});
  }
  return [...byGerman.values()];
@@ -218,7 +313,7 @@ function blocksLessonLabel(){
  const lessons=Object.keys(BLOCKS_LESSON_WORDS).map(Number).sort((a,b)=>a-b);
  return lessons.length===1?"Урок "+lessons[0]:"Уроки "+lessons.join(", ");
 }
-const BLOCKS_EQUIVALENT=[["momentan","jetzt"],["tschüs","auf wiedersehen"],["wie geht’s","wie geht es ihnen"],["hundert","einhundert"],["der geschäftsmann","die geschäftsfrau"],["der journalist","die journalistin"],["der polizist","die polizistin"],["der verkäufer","die verkäuferin"],["der lehrer","die lehrerin"]];
+const BLOCKS_EQUIVALENT=[["momentan","jetzt"],["tschüs","auf wiedersehen"],["wie geht’s","wie geht es ihnen"],["hundert","einhundert"],["der geschäftsmann","die geschäftsfrau"],["der journalist","die journalistin"],["der polizist","die polizistin"],["der verkäufer","die verkäuferin"],["der lehrer","die lehrerin"],["die uhr","die uhren"]];
 function blocksSimilar(a,b){return a.key!==b.key&&BLOCKS_EQUIVALENT.some(group=>group.includes(a.key)&&group.includes(b.key))}
 function blocksChoices(pool,word,random=Math.random){
  const used=new Set(word.meanings),out=[];
@@ -228,7 +323,7 @@ function blocksChoices(pool,word,random=Math.random){
  if(out.length!==3)return null;
  return blocksShuffle([word.ru,...out],random);
 }
-function blocksEligible(pool){return pool.filter(w=>{const options=new Set(pool.filter(x=>x.key!==w.key&&!blocksSimilar(x,w)&&!w.meanings.includes(normalizedWord(x.ru))).map(x=>normalizedWord(x.ru)));return options.size>=3})}
+function blocksEligible(pool){return pool.filter(w=>{const options=new Set();for(const x of pool){if(x.key===w.key||blocksSimilar(x,w))continue;const meaning=normalizedWord(x.ru);if(!w.meanings.includes(meaning))options.add(meaning);if(options.size>=3)return true}return false})}
 function blocksQuestion(g,pool,random=Math.random){
  const eligible=blocksEligible(pool);if(!eligible.length)return null;
  let choices=eligible.filter(w=>!g.used.includes(w.key));
