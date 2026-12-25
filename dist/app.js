@@ -281,9 +281,10 @@ function checkpointDialog(level){if(!["A1","A2"].includes(level))return;const cu
  openDialog("Контрольная точка "+level,'<form id="checkpoint-form"><label class="field">Результат<select name="status">'+[["pending","Пока не проверяла"],["review","Нужно повторить"],["passed","Пробный экзамен пройден"]].map(([v,l])=>'<option value="'+v+'" '+((current?.status||"pending")===v?"selected":"")+'>'+l+'</option>').join("")+'</select></label><div class="exam-score-fields">'+EXAM_SCORE_LABELS.map(([k,label])=>'<label class="field">'+label+' (%)<input type="number" inputmode="numeric" min="0" max="100" step="1" name="'+k+'" value="'+(state.examScores[level+"-"+k]??"")+'" placeholder="—"></label>').join("")+'</div><button type="submit" class="primary full">Сохранить</button></form>');
  $("#checkpoint-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target),status=String(f.get("status"));if(!["pending","review","passed"].includes(status))return;for(const [k] of EXAM_SCORE_LABELS){const v=String(f.get(k)||"");if(v!==""&&(!Number.isInteger(Number(v))||Number(v)<0||Number(v)>100))return;}for(const [k] of EXAM_SCORE_LABELS){const v=String(f.get(k)||"");if(v==="")delete state.examScores[level+"-"+k];else state.examScores[level+"-"+k]=Number(v)}if(status==="pending")delete state.checkpoints[level];else state.checkpoints[level]={status,date:dateKey()};const ok=save();modal.close();render();if(ok)notify("Результат сохранён")});
 }
-const GERMAN_ALPHABET=[["A a","aː"],["B b","beː"],["C c","tseː"],["D d","deː"],["E e","eː"],["F f","ɛf"],["G g","ɡeː"],["H h","haː"],["I i","iː"],["J j","jɔt"],["K k","kaː"],["L l","ɛl"],["M m","ɛm"],["N n","ɛn"],["O o","oː"],["P p","peː"],["Q q","kuː"],["R r","ɛʁ"],["S s","ɛs"],["T t","teː"],["U u","uː"],["V v","faʊ̯"],["W w","veː"],["X x","ɪks"],["Y y","ˈʏpsilɔn"],["Z z","tsɛt"],["ß","ɛsˈtsɛt"],["Ä ä","ɛː"],["Ö ö","øː"],["Ü ü","yː"]];
+const GERMAN_ALPHABET=[["A a","a","Apfel",0,1,"aː"],["B b","b","Brot",0,1,"beː"],["C c","k","Café",0,1,"tseː"],["D d","d","Danke",0,1,"deː"],["E e","ɛ","Ente",0,1,"eː"],["F f","f","Fisch",0,1,"ɛf"],["G g","ɡ","Geld",0,1,"ɡeː"],["H h","h","Haus",0,1,"haː"],["I i","iː","Igel",0,1,"iː"],["J j","j","ja",0,1,"jɔt"],["K k","k","Kind",0,1,"kaː"],["L l","l","Land",0,1,"ɛl"],["M m","m","Maus",0,1,"ɛm"],["N n","n","Nacht",0,1,"ɛn"],["O o","oː","Obst",0,1,"oː"],["P p","p","Post",0,1,"peː"],["Q q","kv","Quelle",0,2,"kuː"],["R r","ʁ","rot",0,1,"ɛʁ"],["S s","z","Sonne",0,1,"ɛs"],["T t","t","Tag",0,1,"teː"],["U u","uː","Uhr",0,1,"uː"],["V v","f","Vater",0,1,"faʊ̯"],["W w","v","Wasser",0,1,"veː"],["X x","ks","Taxi",2,1,"ɪks"],["Y y","yː","Typ",1,1,"ˈʏpsilɔn"],["Z z","ts","Zeit",0,1,"tsɛt"],["ß","s","Straße",4,1,"ɛsˈtsɛt"],["Ä ä","ɛ","Äpfel",0,1,"ɛː"],["Ö ö","øː","Öl",0,1,"øː"],["Ü ü","yː","Übung",0,1,"yː"]];
+const ALPHABET_AUDIO_WINDOWS=[[0.065,1.025],[0.065,0.745],[0.055,1.055],[0,1.06],[0.065,1.015],[0.115,0.715],[0.045,0.625],[0.115,0.675],[0.035,1.105],[0,1.12],[0.085,0.735],[0.005,0.715],[0.015,0.975],[0,0.67],[0.085,0.935],[0.105,0.415],[0.105,1.005],[0.035,0.775],[0.075,0.795],[0.175,0.745],[0.075,0.825],[0,1.04],[0,0.97],[0.005,0.985],[0.105,0.675],[0.065,0.635],[0,1.07],[0.015,1.035],[0.145,0.845],[0,1.02]];
 // A recording by a single generated German voice, divided into six audio
-// sprites, each containing five isolated, two-second letter recordings.
+// sprites, each containing five short example words with silent boundaries.
 let alphabetContext=null,alphabetSource=null,alphabetRequest=0;
 const alphabetBuffers=new Map();
 function stopAlphabetAudio(){
@@ -305,7 +306,7 @@ async function playAlphabetLetter(index,button){
   const group=Math.floor(index/5);
   let pending=alphabetBuffers.get(group);
   if(!pending){
-   pending=fetch("./alphabet/letters-"+group+".mp3").then(r=>{if(!r.ok)throw Error("Audio unavailable");return r.arrayBuffer()}).then(data=>alphabetContext.decodeAudioData(data));
+   pending=fetch("./alphabet/reading-"+group+".mp3").then(r=>{if(!r.ok)throw Error("Audio unavailable");return r.arrayBuffer()}).then(data=>alphabetContext.decodeAudioData(data));
    alphabetBuffers.set(group,pending);
    pending.catch(()=>alphabetBuffers.delete(group));
   }
@@ -314,14 +315,18 @@ async function playAlphabetLetter(index,button){
   const source=alphabetContext.createBufferSource();source.buffer=buffer;source.connect(alphabetContext.destination);
   alphabetSource=source;button.classList.add("playing");button.setAttribute("aria-pressed","true");
   source.onended=()=>{if(alphabetSource===source){alphabetSource=null;button.classList.remove("playing");button.setAttribute("aria-pressed","false")}};
-  source.start(0,(index%5)*2,2);
+  const [lead,duration]=ALPHABET_AUDIO_WINDOWS[index];
+  source.start(0,(index%5)*1.5+lead,duration);
  }catch{if(request===alphabetRequest&&status)status.textContent="Не удалось воспроизвести звук. Нажми ещё раз."}
 }
 function alphabetGrid(rows,label,offset=0){
- return '<ul class="alphabet-grid" aria-label="'+escapeAttr(label)+'">'+rows.map(([letters,ipa],i)=>'<li><button type="button" class="alphabet-card alphabet-letter-button" data-alphabet-letter="'+(offset+i)+'" aria-label="Прослушать '+escapeAttr(letters)+'" aria-pressed="false"><span class="alphabet-letter" lang="de">'+escapeAttr(letters)+'</span><span class="alphabet-ipa" lang="de-fonipa">['+escapeAttr(ipa)+']</span></button></li>').join("")+'</ul>';
+ return '<ul class="alphabet-grid" aria-label="'+escapeAttr(label)+'">'+rows.map(([letters,ipa,word,pos,len,name],i)=>{
+  const highlight=escapeAttr(word.slice(0,pos))+'<strong>'+escapeAttr(word.slice(pos,pos+len))+'</strong>'+escapeAttr(word.slice(pos+len));
+  return '<li><button type="button" class="alphabet-card alphabet-letter-button" data-alphabet-letter="'+(offset+i)+'" aria-label="Прослушать '+escapeAttr(word)+' · '+escapeAttr(letters)+'" aria-pressed="false" title="Название буквы: ['+escapeAttr(name)+']"><span class="alphabet-letter" lang="de">'+escapeAttr(letters)+'</span><span class="alphabet-ipa" lang="de-fonipa">['+escapeAttr(ipa)+']</span><span class="alphabet-example" lang="de">'+highlight+'</span></button></li>'
+ }).join("")+'</ul>';
 }
 function alphabetDialog(){
- openDialog("Алфавит",'<p class="minor alphabet-hint">Нажми на букву, чтобы услышать произношение.</p>'+alphabetGrid(GERMAN_ALPHABET.slice(0,26),"26 букв немецкого алфавита")+'<div class="alphabet-extra">'+alphabetGrid(GERMAN_ALPHABET.slice(26),"Дополнительные буквы",26)+'</div><p id="alphabet-status" class="alphabet-status" role="status"></p>');
+ openDialog("Алфавит",'<p class="minor alphabet-hint">Нажми на букву, чтобы услышать её звук в слове. Указан распространённый вариант чтения.</p>'+alphabetGrid(GERMAN_ALPHABET.slice(0,26),"26 букв немецкого алфавита")+'<div class="alphabet-extra">'+alphabetGrid(GERMAN_ALPHABET.slice(26),"Дополнительные буквы",26)+'</div><p id="alphabet-status" class="alphabet-status" role="status"></p>');
 }
 function book(){
  const n=state.book.current,meta=LISTVIN_LESSONS[n],tasks=bookTasks(n),checkpoint=CHECKPOINTS[n];
