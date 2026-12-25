@@ -1042,3 +1042,9 @@ dialog:has(.settings-layout){width:min(790px,calc(100vw - 32px));max-width:none;
 
 /* The active activity tab supplies the title; show just the prompt and count. */
 @media(min-width:600px){.writing-panel{position:relative}.writing-panel .practice-heading{position:absolute;right:0;top:2px;margin:0}.writing-panel .practice-instruction{padding-right:48px}}
+
+/* Continue from one link; keep the solutions out of the main study flow. */
+.book-resources .book-next-link{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4;text-decoration:underline;text-underline-offset:3px}
+.book-answer-keys{border-top:1px solid var(--line);margin-top:16px;padding:0 0 5px}
+.book-answer-keys summary{cursor:pointer;color:var(--muted);min-height:44px;display:list-item;padding:12px 0;font-size:14px;line-height:1.4}
+.book-answer-keys .book-page-link{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
